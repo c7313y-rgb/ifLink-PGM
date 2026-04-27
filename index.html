@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Edutex Camp監修｜小中高向け 探究・STEAM・情報Ⅰ/Ⅱ 社会課題解決クエスト型学習アプリ" />
+  <title>Edutex Camp Quest｜探究・STEAM・情報Ⅰ/Ⅱ 学習アプリ</title>
+  <link rel="preconnect" href="https://images.unsplash.com">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-orb orb-a"></div>
+  <div class="bg-orb orb-b"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <main id="loginScreen" class="login-screen">
+    <section class="login-hero glass-card">
+      <div class="hero-copy">
+        <div class="eyebrow">EDUTEX Camp 監修プログラム</div>
+        <h1>社会課題を「if」と「then」で解く、探究・STEAM・情報Ⅰ/Ⅱクエスト。</h1>
+        <p>
+          小中学校・高校の予算で導入しやすい、学校アカウント制の月額学習アプリ。
+          企業共創、IoT、データ活用、発表、探究型修学旅行まで、ワクワクする実践学習を一つに統合します。
+        </p>
+        <div class="price-pill">
+          <span>学校アカウント</span>
+          <strong>300円/月・1生徒</strong>
+          <small>40名から利用可能</small>
+        </div>
+        <div class="hero-badges">
+          <span>探究</span><span>STEAM</span><span>情報Ⅰ</span><span>情報Ⅱ</span><span>企業共創</span><span>社会課題解決</span>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <img src="assets/app-concept.png" alt="Edutex Camp Questの生徒・先生画面イメージ" />
+        <div class="floating-card card-1">毎月、新クエスト追加</div>
+        <div class="floating-card card-2">AIチャットで伴走</div>
+      </div>
+    </section>
+
+    <section class="role-panel glass-card" aria-label="ログイン選択">
+      <div>
+        <div class="eyebrow">Demo Login</div>
+        <h2>プロモーションでそのまま見せられる体験デモ</h2>
+        <p>認証はデモ仕様です。GitHub Pagesに公開後、学校・先生・生徒向けに画面を切り替えて説明できます。</p>
+      </div>
+      <label class="field">
+        <span>学校名 / 団体名</span>
+        <input id="schoolName" type="text" value="未来市立 Edutex Camp 実証校" />
+      </label>
+      <label class="field">
+        <span>クラス・学年</span>
+        <input id="className" type="text" value="2年A組 / 探究STEAMコース" />
+      </label>
+      <div class="role-buttons">
+        <button class="primary-btn" data-login="student">生徒デモで入る</button>
+        <button class="secondary-btn" data-login="teacher">先生デモで入る</button>
+      </div>
+      <p class="micro-note">実運用時はSSO、学校コード、LMS連携、学習履歴DB連携を追加してください。</p>
+    </section>
+  </main>
+
+  <div id="appShell" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">EC</div>
+        <div>
+          <strong>Edutex Camp</strong>
+          <span>Quest Platform</span>
+        </div>
+      </div>
+      <nav id="sideNav" class="side-nav" aria-label="メインメニュー"></nav>
+      <button id="logoutBtn" class="logout-btn">ログイン画面へ戻る</button>
+    </aside>
+
+    <section class="main-panel">
+      <header class="topbar">
+        <div>
+          <div id="roleLabel" class="eyebrow"></div>
+          <h2 id="pageTitle">Dashboard</h2>
+          <p id="schoolLabel" class="topbar-sub"></p>
+        </div>
+        <div class="top-actions">
+          <button id="demoTourBtn" class="ghost-btn">3分デモ導線</button>
+          <button id="newQuestBtn" class="primary-btn small">新着クエスト</button>
+        </div>
+      </header>
+
+      <div id="contentArea" class="content-area"></div>
+    </section>
+  </div>
+
+  <template id="studentHomeTemplate">
+    <div class="grid two-col hero-section">
+      <article class="glass-card dashboard-hero">
+        <div class="eyebrow">Student Mission</div>
+        <h1>身のまわりの困りごとを、テクノロジーで解決する。</h1>
+        <p>社会課題、企業のリアルなアセット、if-then思考、AIサポートを組み合わせて、チームで企画・試作・発表まで進めます。</p>
+        <div class="hero-actions">
+          <button class="primary-btn" data-route="student-quests">クエストを選ぶ</button>
+          <button class="secondary-btn" data-route="student-builder">if-thenで解決する</button>
+        </div>
+      </article>
+      <article class="image-card tall">
+        <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1200&q=80" alt="生徒がチームで学ぶ様子" />
+        <div class="image-caption">企業・大学・自治体とつながる、社会課題解決型の学び</div>
+      </article>
+    </div>
+
+    <section class="stats-grid">
+      <div class="stat-card"><span>探究Lv.</span><strong id="studentLevel">12</strong><small>シルバー認定まであと3クエスト</small></div>
+      <div class="stat-card"><span>習得ポイント</span><strong>2,450pt</strong><small>今月 +320pt</small></div>
+      <div class="stat-card"><span>連続ログイン</span><strong>8日</strong><small>バッジ獲得中</small></div>
+      <div class="stat-card"><span>進行中</span><strong>3件</strong><small>チーム提出待ち1件</small></div>
+    </section>
+
+    <section class="section-head">
+      <div>
+        <div class="eyebrow">Recommended Quest</div>
+        <h2>今日のおすすめクエスト</h2>
+      </div>
+      <button class="ghost-btn" data-route="student-quests">すべて見る</button>
+    </section>
+    <div id="recommendedQuests" class="card-grid"></div>
+
+    <section class="learning-map glass-card">
+      <div>
+        <div class="eyebrow">Learning Flow</div>
+        <h2>知る → 体験する → 集める → 創造する → 整理する → 発表する</h2>
+        <p>6コマ標準の学習を、学校の時間割に合わせて2コマ・4コマ・6コマに編集できます。</p>
+      </div>
+      <div class="flow-line">
+        <span>IoTを知る</span><span>課題を見つける</span><span>カードを集める</span><span>if-then設計</span><span>企画化</span><span>発表</span>
+      </div>
+    </section>
+  </template>
+
+  <template id="studentQuestsTemplate">
+    <section class="toolbar glass-card">
+      <div>
+        <div class="eyebrow">Quest Library</div>
+        <h2>社会課題・企業共創コンテンツ</h2>
+        <p>企業、自治体、大学、地域課題のコンテンツは継続追加。新しいテーマが増えるほど、学校の継続利用理由が強くなります。</p>
+      </div>
+      <input id="questSearch" class="search-input" type="search" placeholder="例：防災、農業、情報Ⅰ、AIカメラ" />
+    </section>
+    <div class="filter-row" id="questFilters"></div>
+    <div id="questGrid" class="card-grid"></div>
+  </template>
+
+  <template id="studentBuilderTemplate">
+    <section class="builder-layout">
+      <article class="glass-card builder-main">
+        <div class="section-head no-margin">
+          <div>
+            <div class="eyebrow">IF-THEN Builder</div>
+            <h2>課題を「if」と「then」で解決しよう</h2>
+          </div>
+          <button id="resetBuilderBtn" class="ghost-btn">リセット</button>
+        </div>
+        <label class="field">
+          <span>解決したい課題</span>
+          <select id="builderQuestSelect"></select>
+        </label>
+        <div class="builder-switch">
+          <button class="tab-btn active" data-build-mode="card">① モジュールカード活用</button>
+          <button class="tab-btn" data-build-mode="free">② if / then 自由設定</button>
+        </div>
+        <div id="cardBuilder" class="builder-mode active">
+          <div class="module-columns">
+            <div>
+              <h3>IFカード：きっかけ・条件</h3>
+              <div id="ifCards" class="module-list"></div>
+            </div>
+            <div>
+              <h3>THENカード：実行・通知</h3>
+              <div id="thenCards" class="module-list"></div>
+            </div>
+          </div>
+          <div class="solution-canvas">
+            <div class="canvas-node if-node"><span>IF</span><strong id="selectedIf">未選択</strong></div>
+            <div class="canvas-arrow">→</div>
+            <div class="canvas-node then-node"><span>THEN</span><strong id="selectedThen">未選択</strong></div>
+          </div>
+        </div>
+        <div id="freeBuilder" class="builder-mode">
+          <div class="grid two-col">
+            <label class="field"><span>IF：もし...</span><textarea id="freeIf" rows="5">校内のCO2濃度が高くなったら</textarea></label>
+            <label class="field"><span>THEN：そのとき...</span><textarea id="freeThen" rows="5">換気アラートを出し、窓開け係に通知する</textarea></label>
+          </div>
+        </div>
+        <label class="field">
+          <span>アイデアのタイトル</span>
+          <input id="ideaTitle" value="教室の空気を見える化するスマート換気クエスト" />
+        </label>
+        <label class="field">
+          <span>発表メモ</span>
+          <textarea id="ideaMemo" rows="4">誰の困りごとを解決するか、使う技術、期待効果、発表で伝えるポイントを書きましょう。</textarea>
+        </label>
+        <div class="hero-actions">
+          <button id="saveIdeaBtn" class="primary-btn">提出デモ</button>
+          <button id="aiSupportBtn" class="secondary-btn">AIにヒントをもらう</button>
+        </div>
+      </article>
+
+      <aside class="glass-card ai-panel">
+        <div class="eyebrow">AI Chatbot Demo</div>
+        <h3>クエスト伴走AI</h3>
+        <div id="chatLog" class="chat-log"></div>
+        <div class="chat-input-row">
+          <input id="chatInput" type="text" placeholder="例：発表の構成を教えて" />
+          <button id="sendChatBtn" class="primary-btn small">送信</button>
+        </div>
+        <p class="micro-note">デモ版はルールベース応答です。本番は学校ポリシーに沿った生成AI APIに接続できます。</p>
+      </aside>
+    </section>
+  </template>
+
+  <template id="studentDemoTemplate">
+    <section class="demo-grid">
+      <article class="glass-card demo-card">
+        <img src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1200&q=80" alt="テクノロジー学習の体験イメージ" />
+        <h2>3分体験デモ：スマートスクール防災</h2>
+        <p>防災課題を読み、IFカードとTHENカードを選び、発表案を提出するまでを疑似体験できます。</p>
+        <button class="primary-btn" data-route="student-builder">体験を開始</button>
+      </article>
+      <article class="glass-card demo-card">
+        <img src="https://images.unsplash.com/photo-1485827404703-89b55fcc595e?auto=format&fit=crop&w=1200&q=80" alt="ロボットとAIのイメージ" />
+        <h2>AIチャット支援デモ</h2>
+        <p>課題の深掘り、プロトタイプの考え方、発表ストーリーづくりをAIが伴走します。</p>
+        <button class="secondary-btn" data-route="student-builder">AIに相談する</button>
+      </article>
+    </section>
+  </template>
+
+  <template id="teacherHomeTemplate">
+    <div class="grid two-col hero-section">
+      <article class="glass-card dashboard-hero teacher-hero">
+        <div class="eyebrow">Teacher Dashboard</div>
+        <h1>受講履歴、習得度、予算、オプションを一画面で管理。</h1>
+        <p>学校アカウントの受講状況、探究・STEAM・情報Ⅰ/Ⅱの習得度、発表成果、講師派遣や教材購入、探究型修学旅行まで統合管理します。</p>
+        <div class="hero-actions">
+          <button class="primary-btn" data-route="teacher-dashboard">クラス状況を見る</button>
+          <button class="secondary-btn" data-route="teacher-options">見積・オプション選択</button>
+        </div>
+      </article>
+      <article class="image-card tall">
+        <img src="https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1200&q=80" alt="先生と生徒の授業風景" />
+        <div class="image-caption">探究・STEAM・情報教育の実施状況を見える化</div>
+      </article>
+    </div>
+    <section class="stats-grid">
+      <div class="stat-card"><span>クラス数</span><strong>8</strong><small>小中高横断対応</small></div>
+      <div class="stat-card"><span>生徒数</span><strong>320名</strong><small>学校アカウント管理</small></div>
+      <div class="stat-card"><span>平均進捗</span><strong>72%</strong><small>前月比 +9%</small></div>
+      <div class="stat-card"><span>アクティブ率</span><strong>88%</strong><small>継続率を促進</small></div>
+    </section>
+    <section class="grid two-col">
+      <article class="glass-card">
+        <div class="section-head no-margin"><h2>クラス別 習得度</h2><button class="ghost-btn" data-route="teacher-dashboard">詳細</button></div>
+        <div id="miniSkillBars" class="skill-bars"></div>
+      </article>
+      <article class="glass-card">
+        <div class="section-head no-margin"><h2>最近のお知らせ</h2><button class="ghost-btn" data-route="teacher-content">管理</button></div>
+        <div class="notice-list">
+          <div><strong>新クエスト追加</strong><span>環境・防災・観光の3テーマを追加</span></div>
+          <div><strong>企業共創イベント</strong><span>オンライン発表会の募集を開始</span></div>
+          <div><strong>教材アップデート</strong><span>情報Ⅱ向けデータ分析演習を追加</span></div>
+        </div>
+      </article>
+    </section>
+  </template>
+
+  <template id="teacherDashboardTemplate">
+    <section class="glass-card dashboard-tools">
+      <div>
+        <div class="eyebrow">Learning Analytics</div>
+        <h2>受講者の受講履歴・習得度ダッシュボード</h2>
+        <p>探究力、STEAM実装力、情報Ⅰ/Ⅱ、協働力、発表力をサンプル可視化します。</p>
+      </div>
+      <button id="downloadReportBtn" class="primary-btn small">CSVレポート出力</button>
+    </section>
+    <section class="grid two-col">
+      <article class="glass-card"><h3>クラス別 進捗状況</h3><div id="teacherSkillBars" class="skill-bars large"></div></article>
+      <article class="glass-card"><h3>習得領域バランス</h3><div id="radarChart" class="radar-chart"></div></article>
+    </section>
+    <section class="glass-card">
+      <div class="section-head no-margin">
+        <h3>生徒別の履歴・習得度</h3>
+        <input id="studentSearch" class="search-input compact" placeholder="生徒名で検索" />
+      </div>
+      <div class="table-wrap"><table id="studentTable"></table></div>
+    </section>
+  </template>
+
+  <template id="teacherOptionsTemplate">
+    <section class="grid two-col">
+      <article class="glass-card pricing-card">
+        <div class="eyebrow">Budget Simulator</div>
+        <h2>学校予算内で導入しやすい見積シミュレーター</h2>
+        <div class="grid two-col">
+          <label class="field"><span>受講生徒数</span><input id="studentCount" type="number" min="1" value="120" /></label>
+          <label class="field"><span>利用月数</span><input id="monthCount" type="number" min="1" value="12" /></label>
+        </div>
+        <div class="price-breakdown" id="priceBreakdown"></div>
+        <p class="micro-note">基本料金は300円/月・1生徒。最低催行人数は40名として自動計算します。</p>
+      </article>
+      <article class="glass-card option-card">
+        <div class="eyebrow">Option Select</div>
+        <h2>講師派遣・教材・モジュール追加</h2>
+        <div id="optionList" class="option-list"></div>
+      </article>
+    </section>
+    <section class="glass-card">
+      <div class="section-head no-margin">
+        <div><div class="eyebrow">Inquiry Travel</div><h2>探究型修学旅行プログラム選択</h2></div>
+        <button id="addTravelBtn" class="secondary-btn">選択中プランを見積に追加</button>
+      </div>
+      <div id="travelPlans" class="travel-grid"></div>
+    </section>
+  </template>
+
+  <template id="teacherContentTemplate">
+    <section class="toolbar glass-card">
+      <div>
+        <div class="eyebrow">Retention Engine</div>
+        <h2>継続率を高めるコンテンツ追加・運用設計</h2>
+        <p>企業や社会課題コンテンツを毎月追加し、学校ごとの成果発表、ランキング、認定、修学旅行と接続します。</p>
+      </div>
+      <button id="publishMonthBtn" class="primary-btn small">今月の追加を公開</button>
+    </section>
+    <div class="retention-grid">
+      <article class="glass-card"><h3>毎月追加</h3><p>新しい企業・地域・社会課題クエストを追加し、授業で使える鮮度を維持。</p><strong>+5 quests / month</strong></article>
+      <article class="glass-card"><h3>成果展示</h3><p>学校別・地域別ギャラリーで発表物を展示し、保護者・企業への訴求を強化。</p><strong>Portfolio</strong></article>
+      <article class="glass-card"><h3>認定・バッジ</h3><p>探究、STEAM、情報Ⅰ/Ⅱ、共創のバッジで学習継続を促進。</p><strong>Badges</strong></article>
+      <article class="glass-card"><h3>企業イベント</h3><p>優秀チームは企業フィードバック会・発表会へ接続。</p><strong>Co-creation</strong></article>
+    </div>
+    <div id="contentRoadmap" class="card-grid"></div>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
