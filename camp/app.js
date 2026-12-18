@@ -57,7 +57,7 @@ function listLessons(inApp){
  <div class="lessonpic">${icon(pic,29)}</div>
  <div class="lbody"><div class="tags"><b class="tag">${num(i)}　${tag}</b><span class="level ${i<2?'free':''}">${i<2?'基礎・無料':'発展'}</span><small>${mins(grade)}分</small></div>
  <h3>${name}</h3>
- <p>${i<2?BASIC[i].v[grade][0]:licensed()?lic.paid[i-2].v[grade][0]:desc}</p><div class="produce">${icon('file',15)}${product}</div></div>
+ <p>${TOPICS[i][grade]}</p><div class="produce">${icon('file',15)}${product}</div></div>
  <div class="lact">${inApp?`${appFilter==='plan'?`<div class="orders">${btn('','move:'+i+':-1','circle','up','aria-label="前へ移動" '+(!no?'disabled':''))}${btn('','move:'+i+':1','circle','down','aria-label="後へ移動" '+(no===list.length-1?'disabled':''))}</div>`:''}
  ${btn(chosen?'追加済み':'計画に追加','plan:'+i,'small '+(chosen?'selected':'outline'),chosen?'check':'plus','aria-pressed="'+chosen+'"')}`:''}
  ${btn(ok?'授業を開く':i<2?'無料で開く':'内容を見る','open:'+i,(inApp?'small ':'compact ')+(ok||i<2?'':'ghost'),ok?'book':i<2?'arrow':'search')}</div></article>`
@@ -69,7 +69,7 @@ function loadLineup(){
 function openLesson(i){
  if(i<2&&!reg)return popReg('guide/'+grade+'/'+i);
  if(i>=2&&!licensed()){
- const c=CATALOG[i];return dialog(num(i)+'　'+c[0],`<p>${c[2]}</p><div class="tint"><b>${GRADES[grade]}・${mins(grade)}分</b><p>授業で仕上げるもの　${c[3]}</p>発展教材には先生用の進行ガイドと書き込み式ワークシートが付きます。</div><p>利用には学級または学校プランの本申込が必要です。</p>${go('料金と本申込を見る','apply','full','','arrow')}${btn('教材ファイルを読み込む','import','plain full','upload')}`)
+ const c=CATALOG[i];return dialog(num(i)+'　'+c[0],`<p>${c[2]}</p><div class="tint"><p>${TOPICS[i][grade]}</p><b>${GRADES[grade]}・${mins(grade)}分</b><p>授業で仕上げるもの　${c[3]}</p>発展教材には先生用の進行ガイドと書き込み式ワークシートが付きます。</div><p>利用には学級または学校プランの本申込が必要です。</p>${go('料金と本申込を見る','apply','full','','arrow')}${btn('教材ファイルを読み込む','import','plain full','upload')}`)
  }
  jump('guide/'+grade+'/'+i)
 }
@@ -159,7 +159,7 @@ function sheetPaper(filled=false){
  let {g,i,v,qs,d}=current;if(!filled)d={};
  let extra=i===2?`場面を選ぼう　${lots.map((a,j)=>esc(d.lots?.[j]||a.slice(0,3).join('・'))).join(' × ')}`:i===3?`数値テスト　境目 ${esc(d.limit??v[5])} 以上。境目の前後を試そう。${filled?'今の数 '+esc(d.value):''}`:i===6?'協力先の例　センサー会社・看板を作る会社・地域のボランティア':'';
  return paper(num(i)+'　'+CATALOG[i][0],GRADES[g]+' ／ '+mins(g)+'分　ワークシート',`<div class="papername">組 ＿＿＿＿　番号 ＿＿＿＿　日付 ＿＿＿＿＿＿</div><h3>${v[0]}</h3>${example(v)}
- <p>${v[3]}　${extra}</p>${fields(v,qs).map(([id,q],j)=>`<div class="box b${id}"><strong>${j+1}. ${q}</strong><div>${esc(d[id])}</div></div>`).join('')}`,'sheetprint')
+ <p>${v[3]}　${extra}</p>${fields(v,qs).map(([id,q],j)=>`<div class="box b${id}"><strong>${j+1}. ${q}</strong><div>${esc((d[id]||'').replace(/\s*\n\s*/g,' '))}</div></div>`).join('')}`,'sheetprint')
 }
 function doPrint(action){
  const {g,i,e}=current||{},guidePaper=()=>paper(num(i)+'　'+CATALOG[i][0],GRADES[g]+' ／ '+mins(g)+'分　先生用進行ガイド',guideCore(g,i,e),'teacherprint');
@@ -250,9 +250,9 @@ async function route(){
  topBar('other',reg);root.innerHTML=application(a);$('#quote').oninput=quote;$('#quote').onsubmit=e=>e.preventDefault();quote();
  }else if(['guide','work'].includes(where)&&GRADES[g]&&CATALOG[i]){
  const isSheet=where==='work';
- if(!isSheet)grade=g;
+ if(!isSheet){grade=g;write('grade',g)}
  let e=i<2?BASIC[i]:licensed()?lic.paid[i-2]:null;
- if(!isSheet&&(!e||!reg)){topBar('app',reg);root.innerHTML=app();openLesson(i);return}
+ if(!isSheet&&(!e||!reg)){history.replaceState(null,'','#app');topBar('app',reg);root.innerHTML=app();openLesson(i);return}
  let v=e?.v[g],qs=e?.qs,end=lic?.end;
  if(isSheet&&i>=2){
  try{let obj=await verify(token||'','sheet1');if(serial!==routeId)return;if(obj.g!==g||obj.i!==i)throw Error('授業が一致しません。');v=obj.v;qs=obj.qs;end=obj.end}
@@ -268,7 +268,7 @@ async function route(){
  }
  window.scrollTo(0,0);
 }
-document.addEventListener('click',ev=>{const el=ev.target.closest('[data-act]');if(el)handle(el.dataset.act,el);if(ev.target.closest('a[href^="#"]')){$('#nav')?.classList.remove('open');modal.close()}});
+document.addEventListener('click',ev=>{if(ev.target.closest('.skip')){ev.preventDefault();root.focus();return}const el=ev.target.closest('[data-act]');if(el)handle(el.dataset.act,el);if(ev.target.closest('a[href^="#"]')){$('#nav')?.classList.remove('open');modal.close()}});
 document.addEventListener('input',ev=>{if(current&&ev.target.matches('#fields textarea,#limit,#value'))refreshSheet(true)});
 window.addEventListener('hashchange',route);
 window.addEventListener('afterprint',()=>$('#printed').innerHTML='');
