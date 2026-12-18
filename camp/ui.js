@@ -61,15 +61,24 @@ function demoCard(k,n){
 function gradeTabs(g){return `<div class="grades">${GRADES.map((name,j)=>`<button data-act="grade:${j}" aria-pressed="${j===g}">${name}<small>${mins(j)}分</small></button>`).join('')}</div>`}
 const choices=['講師派遣','ifLinkオープンコミュニティとの交流','ifLink NEXTの利用体験'];
 const contact='https://edutex.academy/contact';
+const RATE=3000, MIN_STUDENTS=35, DISPATCH=55000;
+function annualFee(n){
+ if(!Number.isSafeInteger(n)||n<1||!Number.isSafeInteger(n*RATE+DISPATCH))throw new RangeError('利用人数は1名以上の整数で入力してください。');
+ const billed=Math.max(n,MIN_STUDENTS);
+ return {students:n,billed,fee:billed*RATE}
+}
 function pricing(){return `<section id="prices" class="block"><div class="wrap">
- <div class="center"><span class="eyebrow">料金プラン</span><h2>まずは、無料の2コマから。</h2><p>学級単位でも、学校全体でも。教材はタブレット・印刷の両方で使えます。</p></div>
- <div class="pricegrid">${[
- ['基礎','0','先生の端末で無料登録',['基礎の2コマ','進行ガイドとワークシート','児童・生徒の登録は不要'],btn('無料で始める','register','outline','book')],
- ['学級プラン','22,000','1学級あたり／年',['基礎＋発展の全8コマ','選んだ1学級で繰り返し利用','契約学級内で印刷・配布可'],go('学級で申し込む','apply/class','outline','','arrow')],
- ['学校プラン','55,000','1校あたり／年',['基礎＋発展の全8コマ','校内の全学年・全学級で利用','校内の先生同士で教材を共有'],go('学校で申し込む','apply/school','','','arrow')]
- ].map(([name,cost,period,items,action],i)=>`<article class="price p${i}"><h3>${name}</h3><b class="money">${cost}<small>円</small></b><div>${period}</div><ul>${items.map(t=>`<li>${icon('check',18)}${t}</li>`).join('')}</ul>${action}</article>`).join('')}</div>
- <p class="caption">表示額は税込の導入参考価格です。年間プランは開始日から1年間、3学級以上なら学校プランがお得です。印刷費・端末代は含みません。正式な費用と提供条件は窓口での確認後に決まります。</p>
- <div class="center">${go('学級数から費用を計算する','apply','plain','chart','next')}</div>
+ <div class="center"><span class="eyebrow">料金プラン</span><h2>まずは、無料の2コマから。</h2><p>全8コマを利用する場合は、参加する児童・生徒の人数で年間料金が決まります。</p></div>
+ <div class="pricegrid tuition"><article class="price p0"><h3>基礎プラン</h3><b class="money">0<small>円</small></b><div>先生の端末で無料登録</div><ul>
+ <li>${icon('check',18)}基礎の2コマ</li><li>${icon('check',18)}進行ガイドとワークシート</li><li>${icon('check',18)}児童・生徒の登録は不要</li></ul>
+ ${btn('無料で始める','register','outline','book')}</article>
+ <article class="price p2"><h3>年間プラン</h3><b class="money">${RATE.toLocaleString('ja-JP')}<small>円／人・年（税込）</small></b><div><strong>最低年額 ${yen(annualFee(MIN_STUDENTS).fee)}（${MIN_STUDENTS}名分）</strong></div><ul>
+ <li>${icon('check',18)}基礎と発展の全8コマ</li><li>${icon('check',18)}全コマに進行ガイドとワークシート付き</li><li>${icon('check',18)}タブレット・印刷で繰り返し利用</li></ul>
+ ${go('年間プランに申し込む','apply/annual','','','arrow')}</article></div>
+ <div class="feesample"><h3>年間教材費の例（税込）</h3>
+ <dl>${[35,36,40,100].map(n=>`<div><dt>${n}名${n===MIN_STUDENTS?'まで':''}</dt><dd>${yen(annualFee(n).fee)}</dd></div>`).join('')}</dl>
+ <p class="caption">1申込につき35名未満でも35名分の料金がかかります。36名以上は1名ごとに年額3,000円を加算します。利用期間は開始日から1年間です。オプション料金・印刷費・端末代は別途です。</p>
+ <div class="center">${go('利用人数から費用を計算する','apply','plain','chart','next')}</div></div>
  </div></section>`}
 function home(reg){return `<section class="wrap hero" id="top">
  <div class="lead"><div class="kicker">小学校・中学校・高校向け 探究学習プログラム</div>
@@ -95,6 +104,7 @@ function home(reg){return `<section class="wrap hero" id="top">
  ['1コマだけでも授業ができますか？','各授業に独立したお題・例・振り返りがあります。入門には02「IFとTHENをつなごう」がおすすめです。低学年には先生が設問を読み上げ、絵や口頭で答える方法も使えます。'],
  ['端末やセンサーがなくても使えますか？','先生が進行ガイドとワークシートをA4で印刷すれば、紙と筆記用具で実施できます。実機を接続せず、カードや役割演技で動きを再現します。'],
  ['子どもたちのアカウントは必要ですか？','不要です。先生が授業ごとのQRコードやリンクを配布します。記入内容は使用中のブラウザだけに保存され、先生には自動提出されません。共有端末では提出用に印刷・保存した後に消去してください。'],
+ ['35名に満たなくても申し込めますか？','はい。30名でも35名でも年額105,000円（税込）です。例えば、2学級の合計が60名でまとめてお申し込みの場合は、60名分の年額180,000円（税込）です。基礎2コマは人数にかかわらず無料です。'],
  ['発展教材はどうやって使いますか？','本申込の内容を作り、Edutex Campの公式フォームに貼り付けて送信します。利用条件の合意後に届く教材ファイルを、先生のアプリで読み込んでください。自動課金・自動更新はありません。']
  ].map(([q,a])=>`<details><summary>${q}${icon('plus')}</summary><p>${a}</p></details>`).join('')}
  <div class="center endbtn">${go('教材アプリを開く','app','','book','arrow')}</div></div></section>`}

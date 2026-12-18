@@ -38,7 +38,7 @@ function popImport(){
  <label class="upload">学校用教材ファイル<input id="pack" type="file" accept=".json,application/json"></label><div id="checkpack" role="status"></div><div class="endbtn">${go('本申込の手続きへ','apply','plain','','arrow')}</div>`)
  $('#pack').onchange=async e=>{const file=e.target.files[0],out=$('#checkpack');if(!file)return;
  try{if(file.size>410000)throw Error('ファイルが大きすぎます。');const {camp}=JSON.parse(await file.text()),verified=await verify(camp,'camp1');
- out.innerHTML=`<p><b>${esc(verified.school)}　${esc(verified.scope)}</b><br>${verified.start} 〜 ${verified.end}</p><button class="btn full" id="usepack">この教材を使う</button>`;
+ out.innerHTML=`<p><b>${esc(verified.school)}　${esc(verified.scope)}</b>${verified.students?' ／ '+verified.students+'名':''}<br>${verified.start} 〜 ${verified.end}</p><button class="btn full" id="usepack">この教材を使う</button>`;
  $('#usepack').onclick=()=>{lic=verified;reg={org:lic.school,grade};write('reg',reg);write('pack',camp);modal.close();jump('app');toast(localOK?'全8コマを利用できます。':'保存制限のため、次回は再読込が必要です。')}
  }catch(err){out.textContent='読み込めません。学校宛ての原本をご確認ください。'+(err.name==='Error'?err.message:'')}}
 }
@@ -69,13 +69,13 @@ function loadLineup(){
 function openLesson(i){
  if(i<2&&!reg)return popReg('guide/'+grade+'/'+i);
  if(i>=2&&!licensed()){
- const c=CATALOG[i];return dialog(num(i)+'　'+c[0],`<p>${c[2]}</p><div class="tint"><p>${TOPICS[i][grade]}</p><b>${GRADES[grade]}・${mins(grade)}分</b><p>授業で仕上げるもの　${c[3]}</p>発展教材には先生用の進行ガイドと書き込み式ワークシートが付きます。</div><p>利用には学級または学校プランの本申込が必要です。</p>${go('料金と本申込を見る','apply','full','','arrow')}${btn('教材ファイルを読み込む','import','plain full','upload')}`)
+ const c=CATALOG[i];return dialog(num(i)+'　'+c[0],`<p>${c[2]}</p><div class="tint"><p>${TOPICS[i][grade]}</p><b>${GRADES[grade]}・${mins(grade)}分</b><p>授業で仕上げるもの　${c[3]}</p>発展教材には先生用の進行ガイドと書き込み式ワークシートが付きます。</div><p>年間プランは1人年額3,000円（税込）、最低年額105,000円（35名分）です。利用には本申込が必要です。</p>${go('料金と本申込を見る','apply','full','','arrow')}${btn('教材ファイルを読み込む','import','plain full','upload')}`)
  }
  jump('guide/'+grade+'/'+i)
 }
 function app(){
  const n=plan().length;return `<div class="workspace"><div class="wrap">${navHome()}<div class="row between apptitle"><div><span class="eyebrow">先生の教材アプリ</span><h1>授業を選ぶ</h1></div>
- <div class="account">${licensed()?`<b>${esc(lic.school)} ／ ${esc(lic.scope)}</b><br>${lic.end}まで　`:reg?`<b>${esc(reg.org)}　基礎プラン</b><br>`:''}${btn('教材ファイルを読み込む','import','plain','upload')}</div></div>
+ <div class="account">${licensed()?`<b>${esc(lic.school)} ／ ${esc(lic.scope)}</b>${lic.students?' ／ '+lic.students+'名':''}<br>${lic.end}まで　`:reg?`<b>${esc(reg.org)}　基礎プラン</b><br>`:''}${btn('教材ファイルを読み込む','import','plain','upload')}</div></div>
  <p>校種を選んで1コマから。使いたい順に「計画に追加」すると、授業の順番と合計時間を保存できます。</p>
  ${gradeTabs(grade)}
  <div class="row between filters"><div class="row smallgap">${[['all','すべて 8'],['free','基礎 2'],['plan','授業計画 '+n]].map(([v,t])=>`<button class="filter" aria-pressed="${appFilter===v}" data-act="filter:${v}">${t}</button>`).join('')}</div><b>${n}コマ・合計${mins(grade)*n}分</b></div>
@@ -172,31 +172,45 @@ function doPrint(action){
  $('#printed').innerHTML=content;window.print()
 }
 function estimate(n,plan,dispatch=false){
- const school=plan==='school'||(plan==='auto'&&n>=3),fee=plan==='option'?0:school?55000:n*22000;
- return {fee,kind:plan==='option'?'オプションのみ':school?'学校プラン':'学級プラン × '+n+'学級',total:fee+(dispatch?55000:0)}
+ const optionOnly=plan==='option';
+ const base=optionOnly?{students:n,billed:0,fee:0}:annualFee(n);
+ return {...base,kind:optionOnly?'オプションのみ':'年間プラン',total:base.fee+(dispatch?DISPATCH:0)}
 }
 function application(mode){
  return `<div class="workspace"><div class="wrap narrow">${navHome()}<span class="eyebrow">先生・学校ご担当者向け</span><h1>見積もりと本申込</h1><p>授業の規模に合わせて費用を計算し、Edutex Campの公式窓口へ送る文面を作成します。</p>
  <article class="panel"><form id="quote"><div class="twocol"><label>校種<select name="g">${GRADES.map((x,j)=>`<option ${j===grade?'selected':''}>${x}</option>`).join('')}</select></label>
- <label>利用予定の学級数<input name="count" type="number" value="1" required min="1" max="999" step="1"></label></div>
- <label>プラン<select name="plan">${[['auto','学級数からお得な方を選ぶ'],['class','学級プラン　年額22,000円／学級'],['school','学校プラン　年額55,000円／校'],['option','オプションのみ相談']].map(([k,t])=>`<option value="${k}" ${k===mode?'selected':''}>${t}</option>`).join('')}</select></label>
+ <label>利用予定の児童・生徒数（名）<input name="count" type="number" inputmode="numeric" value="${MIN_STUDENTS}" required min="1" step="1"></label></div>
+ <label>プラン<select name="plan"><option value="annual">年間プラン　1人年額3,000円（税込）</option><option value="option" ${mode==='option'?'selected':''}>オプションのみ相談</option></select></label>
+ <p id="feeRule" class="caption">年間教材費は1申込あたり最低35名分の105,000円（税込）です。35名未満の場合も実際の利用人数を入力してください。</p>
+ <div class="tint" id="sum" aria-live="polite"></div>
  <fieldset><legend>希望オプション（複数可）</legend>${choices.map((t,j)=>`<label class="check"><input type="checkbox" name="o${j}">${t}<small>${j===0?'55,000円〜／回':'個別見積'}</small></label>`).join('')}</fieldset>
  <label>希望時期（任意）<input name="when" maxlength="40" placeholder="例　次年度の1学期"></label>
- <div class="tint" id="sum" aria-live="polite"></div>
- <p class="caption">税込参考価格です。講師派遣は1名・同日2コマまでの基本額で計算し、交通・宿泊費は別途です。企業交流・NEXTの費用は含みません。</p>
- <h3>公式窓口へ送る内容</h3><label>ご用件<select name="goal"><option>見積もり相談</option><option ${['class','school'].includes(mode)?'selected':''}>本申込希望</option></select></label>
- <textarea rows="7" id="request" readonly aria-label="申込文"></textarea>
+ <div id="total" class="tint" aria-live="polite"></div>
+ <p class="caption">講師派遣は1名・同日2コマまでの基本額で計算し、交通・宿泊費は別途です。企業交流・NEXTの費用は含みません。</p>
+ <h3>公式窓口へ送る内容</h3><label>ご用件<select name="goal"><option>見積もり相談</option><option ${['annual','class','school'].includes(mode)?'selected':''}>本申込希望</option></select></label>
+ <textarea rows="9" id="request" readonly aria-label="申込文"></textarea>
  <div class="row">${btn('文面をコピー','copyform','outline','copy')}<a class="btn" rel="noopener noreferrer" target="_blank" href="${contact}">公式フォームを開く ${icon('external')}</a></div></form>
  <p class="caption">コピーした文面を公式フォームの「お問い合わせ内容」に貼り付け、必要事項を入力して送信してください。この画面では送信・契約・決済は行いません。正式な料金と条件は窓口との確認後に確定します。</p></article>
  <div class="center endbtn">${go('教材アプリへ','app','plain','back')}</div></div></div>`
 }
 function quote(){
- const f=$('#quote').elements,valid=f.count.checkValidity(),n=+f.count.value,mode=f.plan.value,opts=choices.filter((_,j)=>f['o'+j].checked),price=estimate(n,mode,f.o0.checked);
+ const f=$('#quote').elements,n=Number(f.count.value),mode=f.plan.value,opts=choices.filter((_,j)=>f['o'+j].checked);
+ const valid=f.count.checkValidity()&&Number.isSafeInteger(n)&&n>=1&&Number.isSafeInteger(n*RATE+DISPATCH);
+ const annual=mode!=='option',dispatch=f.o0.checked,extra=f.o1.checked||f.o2.checked;
+ $('#feeRule').hidden=!annual;
+ $('#sum').hidden=!annual&&valid;
  $('[data-act="copyform"]').disabled=!valid;
- if(!valid){$('#request').value='';$('#sum').textContent='学級数は1〜999の整数で入力してください。';return}
- let text=price.total?yen(price.total)+(f.o0.checked?'〜':''):'個別見積';
- $('#sum').innerHTML=`<b>${price.kind}　${f.o0.checked?'＋ 講師派遣':''}</b><h2>${text}</h2>${f.o1.checked||f.o2.checked?'＋ 個別見積分':''}${mode==='class'&&n>2?'学校プランにすると年額'+yen(n*22000-55000)+'お得です。':''}`;
- $('#request').value=[NAME+'　'+f.goal.value,'対象　'+f.g.value+' '+n+'学級','希望　'+price.kind,'オプション　'+(opts.join('、')||(mode==='option'?'相談して決めたい':'なし')),'実施時期　'+(f.when.value.trim()||'未定'),'概算（税込）　'+text+(f.o1.checked||f.o2.checked?' ＋ 個別見積分':''),'費用、実施条件と手続きについてご案内をお願いします。'].join('\n')
+ if(!valid){$('#request').value='';$('#sum').textContent='利用人数は1名以上の整数で入力してください。';$('#total').hidden=true;$('#total').innerHTML='';return}
+ const price=estimate(n,mode,dispatch),calc=price.billed+'名分 × '+yen(RATE);
+ const note=n<MIN_STUDENTS?'ご利用は'+n+'名です。最低料金の35名分で計算します。':'ご利用の'+n+'名分で計算します。';
+ $('#sum').innerHTML=annual?`<div class="costrow"><b>年間教材費（税込）</b><strong>${yen(price.fee)}</strong></div><p class="costnote">${calc}　${note}</p>`:'';
+ const total=price.total?yen(price.total)+(dispatch?'〜':'')+(extra?' ＋ 個別見積分':''):'個別見積';
+ $('#total').hidden=annual&&!opts.length;
+ $('#total').innerHTML=`${annual?'<div class="costrow"><span>年間教材費</span><b>'+yen(price.fee)+'</b></div>':''}${dispatch?'<div class="costrow"><span>講師派遣（1回）</span><b>'+yen(DISPATCH)+'〜</b></div>':''}<div class="costrow ${annual||dispatch?'totalbar':''}"><b>概算合計（税込）</b><strong>${total}</strong></div>`;
+ $('#request').value=[NAME+'　'+f.goal.value,'対象　'+f.g.value+'　利用予定 '+n+'名','希望　'+price.kind,
+ ...(annual?['年間教材費（税込）　'+calc+' ＝ '+yen(price.fee)+(n<MIN_STUDENTS?'（最低料金）':'')]:[]),
+ 'オプション　'+(opts.join('、')||(annual?'なし':'相談して決めたい')),...(dispatch?['講師派遣（税込）　1回 '+yen(DISPATCH)+'〜']:[]),
+ '実施時期　'+(f.when.value.trim()||'未定'),'概算合計（税込）　'+total,'費用、実施条件と手続きについてご案内をお願いします。'].join('\n')
 }
 async function copyText(s){
  try{await navigator.clipboard.writeText(s);toast('コピーしました。')}catch{dialog('コピーする内容',`<p>文面を選択してコピーしてください。</p><textarea readonly rows="7">${esc(s)}</textarea>`);$('textarea',modal).select()}
