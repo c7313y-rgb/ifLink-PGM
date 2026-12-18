@@ -31,7 +31,7 @@ function popReg(goto='app'){
  ${reg?btn('この端末の登録を解除する','forget','plain danger'):''}
  <div class="endbtn">${btn('教材ファイルを読み込む','import','plain','upload')}</div>`);
  $('#regform').onsubmit=e=>{e.preventDefault();const f=e.target.elements;if(!f.org.value.trim())return f.org.focus();
- grade=+f.grade.value;reg={org:f.org.value.trim(),grade};write('reg',reg);write('grade',grade);modal.close();jump(pending);toast(localOK?'この端末に登録しました。':'保存が制限されています。開いている間のみ登録が有効です。')}
+ grade=+f.grade.value;reg={org:f.org.value.trim(),grade};write('reg',reg);write('grade',grade);modal.close();jump(pending.replace(/^guide\/\d/, 'guide/'+grade));toast(localOK?'この端末に登録しました。':'保存が制限されています。開いている間のみ登録が有効です。')}
 }
 function popImport(){
  dialog('教材ファイルを読み込む',`<p>本申込後、学校に届いたJSONファイルを選んでください。教材はこのブラウザ内で開きます。</p>
@@ -50,7 +50,7 @@ function drawDemo(){
 const plan=()=>read('plan'+grade,[]);
 function listLessons(inApp){
  const list=plan();let visible=CATALOG.map((_,i)=>i);
- if(inApp&&appFilter==='free')visible=[0,1];if(inApp&&appFilter==='plan')visible=list;
+ if(inApp&&appFilter==='free')visible=[0,1];if(inApp&&location.hash==='#plan')visible=list;
  return `<div class="lessonrows">${visible.map(i=>{
  const [name,tag,desc,product,pic]=CATALOG[i],ok=i<2?reg:licensed(),chosen=list.includes(i),no=list.indexOf(i);
  return `<article class="lesson">
@@ -58,7 +58,7 @@ function listLessons(inApp){
  <div class="lbody"><div class="tags"><b class="tag">${num(i)}　${tag}</b><span class="level ${i<2?'free':''}">${i<2?'基礎・無料':'発展'}</span><small>${mins(grade)}分</small></div>
  <h3>${name}</h3>
  <p>${TOPICS[i][grade]}</p><div class="produce">${icon('file',15)}${product}</div></div>
- <div class="lact">${inApp?`${appFilter==='plan'?`<div class="orders">${btn('','move:'+i+':-1','circle','up','aria-label="前へ移動" '+(!no?'disabled':''))}${btn('','move:'+i+':1','circle','down','aria-label="後へ移動" '+(no===list.length-1?'disabled':''))}</div>`:''}
+ <div class="lact">${inApp?`${location.hash==='#plan'?`<div class="orders">${btn('','move:'+i+':-1','circle','up','aria-label="前へ移動" '+(!no?'disabled':''))}${btn('','move:'+i+':1','circle','down','aria-label="後へ移動" '+(no===list.length-1?'disabled':''))}</div>`:''}
  ${btn(chosen?'追加済み':'計画に追加','plan:'+i,'small '+(chosen?'selected':'outline'),chosen?'check':'plus','aria-pressed="'+chosen+'"')}`:''}
  ${btn(ok?'授業を開く':i<2?'無料で開く':'内容を見る','open:'+i,(inApp?'small ':'compact ')+(ok||i<2?'':'ghost'),ok?'book':i<2?'arrow':'search')}</div></article>`
  }).join('')||'<div class="empty">授業がまだありません。「すべて」に戻り、使いたい授業の「計画に追加」を押してください。</div>'}</div>`
@@ -73,15 +73,6 @@ function openLesson(i){
  }
  jump('guide/'+grade+'/'+i)
 }
-function app(){
- const n=plan().length;return `<div class="workspace"><div class="wrap">${navHome()}<div class="row between apptitle"><div><span class="eyebrow">先生の教材アプリ</span><h1>授業を選ぶ</h1></div>
- <div class="account">${licensed()?`<b>${esc(lic.school)} ／ ${esc(lic.scope)}</b>${lic.students?' ／ '+lic.students+'名':''}<br>${lic.end}まで　`:reg?`<b>${esc(reg.org)}　基礎プラン</b><br>`:''}${btn('教材ファイルを読み込む','import','plain','upload')}</div></div>
- <p>校種を選んで1コマから。使いたい順に「計画に追加」すると、授業の順番と合計時間を保存できます。</p>
- ${gradeTabs(grade)}
- <div class="row between filters"><div class="row smallgap">${[['all','すべて 8'],['free','基礎 2'],['plan','授業計画 '+n]].map(([v,t])=>`<button class="filter" aria-pressed="${appFilter===v}" data-act="filter:${v}">${t}</button>`).join('')}</div><b>${n}コマ・合計${mins(grade)*n}分</b></div>
- ${appFilter==='plan'&&n?`<div class="row between panel"><span>上下の矢印で順番を変更できます。</span>${btn('計画を印刷','printplan','outline small','print')}</div>`:''}
- ${listLessons(true)}
- <div class="endbtn center">${go('料金・本申込','apply','outline','','next')}</div></div></div>`}
 function timing(g,i){
  const main=[[5,8,16,11,5],[5,8,17,10,5],[5,7,18,10,5],[5,10,15,10,5],[5,6,20,9,5],[5,10,15,10,5],[5,8,17,10,5],[5,5,18,12,5]][i].slice();
  if(g){main[2]+=3;main[3]+=2}let start=0;
@@ -115,7 +106,7 @@ function delivery(mode='tablet'){
  $$('.mode').forEach((b,j)=>b.setAttribute('aria-pressed',String((mode==='tablet')===(j===0))));
  $('#delivery').innerHTML=mode==='tablet'?`<p>QRコードかリンクをクラスに配ります。読み取りにくい場合はコードを拡大できます。</p>
  <button id="qrlink" data-act="qr" aria-label="QRコードを拡大">${qrSVG(url)}</button>${btn('配布リンクをコピー','share','outline full','copy')}
- <a href="#${link}" class="btn full" target="_blank" rel="noopener">ワークシートを開く ${icon('external')}</a>
+ ${navigator.share?btn('配布リンクを共有','native','outline full','upload'):''}<a href="#${link}" class="btn full" target="_blank" rel="noopener">ワークシートを開く ${icon('external')}</a>
  <p class="caption">リンクに回答や学校名は含まれません。${i>=2?'契約範囲外への転送はお控えください。':''}提出は印刷・PDF保存またはテキスト保存で行います。</p>`:`<p>A4縦・等倍で印刷できます。児童・生徒の人数分をご用意ください。</p>
  ${btn('配布シートを印刷','blank','full','print') }${btn('切り取りカードを印刷','cards','outline full','layers') }${btn('ガイドとシートを印刷','both','outline full','print')}
  <p class="caption">印刷画面でヘッダーとフッターをオフにしてください。PDF保存にも対応しています。</p>`
@@ -135,7 +126,7 @@ function sheet(g,i,v,qs,d){
  <h1>${CATALOG[i][0]}</h1><p>名前や連絡先は書かずに、自分のアイデアを書こう。</p>
  <article class="panel"><div class="question"><small>今日のお題</small><h3>${v[0]}</h3><p>たとえば、こんな組み合わせ。</p>${example(v)}</div>
  ${extraSheet(i,v,d)}
- <div id="fields">${fields(v,qs).map(([id,q],n)=>`<div class="field f${id}"><label for="${id}"><b>${n+1}</b>${q}</label>
+ <div class="track"><progress max="5" id="done" aria-label="記入済み"></progress><b id="count"></b></div><div id="fields">${fields(v,qs).map(([id,q],n)=>`<div class="field f${id}"><label for="${id}"><b>${n+1}</b>${q}</label>
  ${n===1||n===2?`<div class="suggest">${(n===1?IF:THEN).map((t,k)=>`<button type="button" data-act="pick:${id}:${k}">${pict(n===1?k:k+6)}${t}</button>`).join('')}</div>`:''}
  <textarea id="${id}" maxlength="${n===1||n===2?55:120}" rows="${n===1||n===2?2:3}" placeholder="${n===1||n===2?'上のカードを選ぶか、自由に書こう':'ここに書こう'}">${esc(d[id])}</textarea></div>
  ${n===2?`<div class="draw"><b>つないだらどうなる？</b><div id="preview"></div><div class="row smallgap">${btn('条件が起きた','run:1','small','play') }${btn('起きなかった','run:0','small outline')}</div><p id="runresult" role="status"></p></div><p class="hint">${icon('bulb')}${v[3]}</p>`:''}`).join('')}</div>
@@ -147,6 +138,7 @@ function refreshSheet(save=false){
  const {g,i,key,d}=current;
  for(const el of $$('#fields textarea, #limit, #value'))d[el.id]=el.value;
  if(save)write(key,d);
+ const count=$$('#fields textarea').filter(el=>el.value.trim()).length;$('#done').value=count;$('#count').textContent=count+' / 5 記入済み';
  $('#saved').textContent=!localOK?'保存制限あり・ファイルに保存しよう':save?'この端末に保存しました':d.q1||d.if||d.then?'前回の続き':'この端末に自動保存';
  $('#preview').innerHTML=example([0,d.if||'どんなとき？',d.then||'何をする？']);
  $('#runresult').textContent='';
@@ -224,23 +216,24 @@ function shareUrl(){return location.href.split('#')[0]+'#'+workHash(current.g,cu
 function handle(act,el){
  const [a,b,c]=act.split(':'),i=+b;
  if(current?.i>=2&&current.end<today())return route();
+ if(deviceAction(a,b))return;
  switch(a){
  case 'menu':el.setAttribute('aria-expanded',$('#nav').classList.toggle('open'));break;
  case 'close':modal.close();break;
  case 'register':popReg();break;
  case 'import':popImport();break;
  case 'forget':dialog('登録を解除しますか？',`<p>この端末の先生の登録、読み込んだ教材、授業計画を消します。記入済みのワークシートはシートごとに消去してください。</p>${btn('登録を解除','clear','dark')}`);break;
- case 'clear':for(let k of ['reg','grade','pack','plan0','plan1','plan2'])remove(k);lic=reg=null;grade=0;appFilter='all';modal.close();jump('app');break;
+ case 'clear':for(let k of ['reg','grade','pack','plan0','plan1','plan2','last0','last1','last2','rows'])remove(k);lic=reg=null;grade=0;appFilter='all';modal.close();jump('app');break;
  case 'privacy':dialog('データの取り扱い','<p>登録名・校種・授業計画・教材ファイルと回答は、このブラウザの保存領域を使います。アプリから回答や登録情報をサーバーへ送る機能はありません。共有端末では他の利用者も閲覧できるため、個人情報を入力しないでください。</p><p>先生は登録情報から解除できます。児童・生徒はシート末尾の消去ボタンを使います。閲覧データの削除で記録は消えます。授業リンクは校内の対象者だけに共有してください。</p><p>サイトはGitHub Pagesで配信されます。本申込は別サイトのEdutex Camp公式窓口で受け付けます。</p>');break;
  case 'slide':{let j=b==='if'?0:1;pair[j]=(pair[j]+6+Number(c))%6;drawDemo();$('[data-act="'+act+'"]').focus({preventScroll:true});break}
  case 'mix':pair=pair.map(x=>(x+1+Math.floor(Math.random()*5))%6);drawDemo();break;
- case 'grade':grade=i;write('grade',grade);if($('#lineup'))loadLineup();else root.innerHTML=app();break;
- case 'filter':appFilter=b;root.innerHTML=app();break;
+ case 'grade':grade=i;write('grade',grade);if($('#lineup'))loadLineup();else redraw();break;
+ case 'filter':appFilter=b;redraw();break;
  case 'plan':case 'move':{
  let ids=plan(),pos=ids.indexOf(i);
  if(a==='plan'){if(pos===-1)ids.push(i);else ids.splice(pos,1)}
  else{let to=pos+Number(c);if(to>=0&&to<ids.length)[ids[to],ids[pos]]=[ids[pos],ids[to]]}
- write('plan'+grade,ids);root.innerHTML=app();if(!localOK)toast('この画面を閉じると計画が消えます。');break}
+ write('plan'+grade,ids);redraw();if(localOK&&a==='plan')toast(pos<0?'授業計画に追加しました':'授業計画から外しました');if(!localOK)toast('この画面を閉じると計画が消えます。');break}
  case 'open':openLesson(i);break;
  case 'mode':delivery(b);break;
  case 'qr':dialog('ワークシートを開く',qrSVG(shareUrl()));break;
@@ -257,23 +250,23 @@ function handle(act,el){
 }
 async function route(){
  let serial=++routeId;
- const [where,a,b,token]=location.hash.slice(1).split('/'),g=Number(a),i=Number(b);
- modal.close();current=null;$('#printed').innerHTML='';document.title=NAME+'｜小・中・高校のための探究学習';
- if(where==='app'){topBar('app',reg);root.innerHTML=app()}
+ const [where,a,b,token]=(location.hash.slice(1)||(location.pathname.endsWith('/app.html')||standalone()?'app':'top')).split('/'),g=Number(a),i=Number(b);
+ document.body.classList.remove('teacher');modal.close();current=null;$('#printed').innerHTML='';document.title=NAME+'｜小・中・高校のための探究学習';
+ if(sections.some(x=>x[0]===where)){redraw()}
  else if(where==='apply'){
  topBar('other',reg);root.innerHTML=application(a);$('#quote').oninput=quote;$('#quote').onsubmit=e=>e.preventDefault();quote();
  }else if(['guide','work'].includes(where)&&GRADES[g]&&CATALOG[i]){
  const isSheet=where==='work';
  if(!isSheet){grade=g;write('grade',g)}
  let e=i<2?BASIC[i]:licensed()?lic.paid[i-2]:null;
- if(!isSheet&&(!e||!reg)){history.replaceState(null,'','#app');topBar('app',reg);root.innerHTML=app();openLesson(i);return}
+ if(!isSheet&&(!e||!reg)){history.replaceState(null,'','#app');redraw();openLesson(i);return}
  let v=e?.v[g],qs=e?.qs,end=lic?.end;
  if(isSheet&&i>=2){
  try{let obj=await verify(token||'','sheet1');if(serial!==routeId)return;if(obj.g!==g||obj.i!==i)throw Error('授業が一致しません。');v=obj.v;qs=obj.qs;end=obj.end}
  catch(err){if(serial!==routeId)return;topBar('sheet');root.innerHTML='<div class="wrap block"><h2>シートを開けません</h2><p>'+esc(err.name==='Error'?err.message:'')+' 先生に最新の配布リンクを確認してください。</p></div>';return}}
  const key='work'+g+'-'+i,d=read(key,{});
  current={g,i,e,v,qs,key,d,end:i<2?'9999-12-31':end};
- topBar(isSheet?'sheet':'guide',reg);document.title=CATALOG[i][0]+'｜'+NAME;
+ if(isSheet)topBar('sheet',reg);else{write('last'+g,i);shell('guide')}document.title=CATALOG[i][0]+'｜'+NAME;
  if(isSheet){root.innerHTML=sheet(g,i,v,qs,d);refreshSheet()}
  else{root.innerHTML=guide(g,i,e);delivery()}
  }else{

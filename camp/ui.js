@@ -27,7 +27,7 @@ const paths={
 function icon(n,w=20){return `<svg width="${w}" height="${w}" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[n]}"/></svg>`}
 function logo(){return `<a class="logo" aria-label="${NAME}" href="#top"><img src="img/camp.svg" alt="" width="52" height="42"><span><em>ifLink</em><b>スタートアップ<i>camp!</i></b></span></a>`}
 function btn(txt,doit,kind='',ic='',extra=''){return `<button type="button" class="btn ${kind}" data-act="${doit}" ${extra}>${ic?icon(ic):''}${txt}</button>`}
-function go(txt,hash,kind='',ic='',after=''){return `<a href="#${hash}" class="btn ${kind}">${ic?icon(ic):''}${txt}${after?icon(after):''}</a>`}
+function go(txt,hash,kind='',ic='',after=''){return `<a href="${hash==='app'&&!location.pathname.endsWith('/app.html')?'app.html':''}#${hash}" class="btn ${kind}">${ic?icon(ic):''}${txt}${after?icon(after):''}</a>`}
 function topBar(where,reg){
  const page=where==='home',student=where==='sheet';
  $('#header').innerHTML=`<div class="wrap head">${logo()}
