@@ -1,0 +1,101 @@
+'use strict';
+const NAME='ifLinkスタートアップcamp!', GRADES=['小学校','中学校','高校'];
+const $=(s,root=document)=>root.querySelector(s), $$=(s,root=document)=>[...root.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=i=>String(i+1).padStart(2,'0'), mins=g=>g?50:45, yen=n=>n.toLocaleString('ja-JP')+'円';
+const paths={
+ arrow:'M4 12h16m-6-6 6 6-6 6',back:'M20 12H4m6-6-6 6 6 6',down:'M5 9l7 7 7-7',up:'M5 15l7-7 7 7',next:'M9 5l7 7-7 7',
+ book:'M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15',play:'M8 5l11 7-11 7Z',menu:'M3 6h18M3 12h18M3 18h18',
+ clock:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l4 2',
+ tablet:'M5 5q0-2 2-2h10q2 0 2 2v14q0 2-2 2H7q-2 0-2-2ZM11 18h2',
+ print:'M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6ZM17 11h1',
+ check:'M4 12l5 5L20 6',close:'M5 5l14 14M19 5 5 19',plus:'M5 12h14M12 5v14',minus:'M5 12h14',
+ search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',
+ link:'M10 13a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2',
+ users:'M15 21v-2q0-5-6-5H8q-6 0-6 5v2M12 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0m4-3q6 3 0 6m1 4q5 0 5 6',
+ sliders:'M3 7h5m4 0h9M3 17h10m4 0h4M12 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0m5 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+ layers:'M2 7l10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5',
+ chart:'M3 3v18h18M7 17v-5m5 5V5m5 12V9',bulb:'M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9ZM10 21h4',
+ mic:'M15 5v7a3 3 0 1 1-6 0V5a3 3 0 0 1 6 0M5 11a7 7 0 0 0 14 0m-7 7v4m-4 0h8',
+ external:'M13 3h8v8m0-8L10 14M9 5H4v15h15v-5', lock:'M5 10h14v11H5ZM8 10V7a4 4 0 0 1 8 0v3M12 15v2',
+ file:'M5 2h9l5 5v15H5Zm8 0v6h6M8 13h8m-8 4h6',copy:'M8 8h13v13H8ZM4 16H3V3h13v1',
+ download:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',upload:'M12 16V3m-5 5 5-5 5 5M4 16v5h16v-5',
+ shuffle:'M3 6h2c6 0 8 12 14 12h2m-3-3 3 3-3 3M3 18h2q3 0 5-4m4-5q2-3 5-3h2m-3-3 3 3-3 3',
+ grid:'M3 3h7v7H3Zm11 0h7v7h-7ZM3 14h7v7H3Zm11 0h7v7h-7Z',save:'M3 3h14l4 4v14H3Zm5 0v6h8V3M7 21v-7h10v7',
+ school:'M3 20V9l9-6 9 6v11ZM10 20v-5h4v5M12 8v3M10.5 9.5h3',undo:'M4 5v6h6M4 11a8 8 0 1 1 2 7',
+};
+function icon(n,w=20){return `<svg width="${w}" height="${w}" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[n]}"/></svg>`}
+function logo(){return `<a class="logo" aria-label="${NAME}" href="#top"><img src="img/camp.svg" alt="" width="52" height="42"><span><em>ifLink</em><b>スタートアップ<i>camp!</i></b></span></a>`}
+function btn(txt,doit,kind='',ic='',extra=''){return `<button type="button" class="btn ${kind}" data-act="${doit}" ${extra}>${ic?icon(ic):''}${txt}</button>`}
+function go(txt,hash,kind='',ic='',after=''){return `<a href="#${hash}" class="btn ${kind}">${ic?icon(ic):''}${txt}${after?icon(after):''}</a>`}
+function topBar(where,reg){
+ const page=where==='home',student=where==='sheet';
+ $('#header').innerHTML=`<div class="wrap head">${logo()}
+ ${page?`<nav id="nav"><a href="#try">カード体験</a><a href="#lessons">授業一覧</a><a href="#prices">料金プラン</a><a href="#faq">よくある質問</a></nav>`:''}
+ <div class="row smallgap">${student?'<b class="pupilTag">ワークシート</b>':page?go('教材アプリを開く','app','dark compact','book','next'):where==='app'?btn(reg?'登録情報':'先生の無料登録','register','outline compact','school'):go('授業一覧','app','outline compact','grid')}
+ ${page?`<button type="button" class="menubtn" aria-label="メニュー" aria-controls="nav" aria-expanded="false" data-act="menu">${icon('menu',26)}</button>`:''}</div></div>`;
+ $('#footer').innerHTML=`<div class="wrap foot">${logo()}<div class="row">${student?'':'<a href="#prices">料金プラン</a><a href="#apply">本申込・ご相談</a>'}<button data-act="privacy">データの取り扱い</button></div></div>`
+}
+const IF=['雨がふったら','人が近づいたら','時間になったら','暗くなったら','音が大きくなったら','ボタンを押したら'];
+const THEN=['ランプをつける','音で知らせる','画面に表示する','かさの絵を光らせる','メッセージを送る','矢印で案内する'];
+// IFとTHENの動作を区別する教材用の絵記号
+const drawings=[
+ '<path fill="#a1e2fa" d="M26 62a16 16 0 0 1 0-32 24 24 0 0 1 46-4 18 18 0 1 1 4 36Z"/><path stroke="#289ec7" stroke-width="6" d="M33 73l-5 10m25-10-5 10m25-10-5 10"/>',
+ '<circle fill="#ffd85a" cx="42" cy="22" r="12"/><path d="M35 85l9-27V38m0 0L24 55m20-17 18 18 13-9M44 58l21 12v15" stroke-width="7"/><path d="M79 23q12 11 0 21m7-28q19 17 0 32"/>',
+ '<circle cx="50" cy="51" r="35" fill="#aff0e7"/><circle cx="50" cy="51" r="26" fill="white"/><path d="M50 33v19l13 6M36 9l-18 9m46-9 18 9M28 81l-6 8m50-8 6 8"/>',
+ '<path fill="#ffd760" d="M53 12a38 38 0 1 0 35 52A40 40 0 0 1 53 12Z"/><path fill="#a5f0ed" d="M74 10l5 14 12 5-12 5-5 14-5-14-12-5 12-5Z"/>',
+ '<path d="M10 50h9l6-14 8 31 9-48 11 64 9-59 9 41 7-27 6 12h7" stroke="#008f97" stroke-width="6"/>',
+ '<path fill="#ffcf40" d="M13 56q40-15 74 0v18q-35 15-74 0Z"/><path fill="#62d3d6" d="M22 30v23c0 17 56 17 56 0V30Z"/><ellipse cx="50" cy="30" rx="28" ry="12" fill="#b2f6ef"/>',
+ '<path fill="#ffda37" d="M38 70c0-15-14-14-14-33a26 26 0 1 1 52 0c0 19-14 18-14 33Z"/><path d="M38 77h24m-20 8h16M47 69l-4-25 7 5 7-5-4 25M9 34h7m68 0h7M15 12l6 6m58 0 6-6M10 59l8-4m64 0 8 4"/>',
+ '<circle cx="50" cy="21" r="7" fill="#f997ae"/><circle cx="50" cy="74" r="11" fill="#ffe788"/><path fill="#ffc645" d="M16 73q10-9 10-28a24 24 0 0 1 48 0q0 19 10 28Z"/><path d="M13 24q-9 8-7 20m81-20q9 8 7 20"/>',
+ '<rect x="9" y="17" width="82" height="54" rx="5" fill="#ffafbf"/><path d="M34 84h32M50 72v12M24 34h49M24 47h27M24 59h38"/>',
+ '<path d="M50 13v66a9 9 0 0 1-18 0"/><path fill="#ff7399" d="M10 52a40 33 0 0 1 80 0q-10-6-20 0-20-6-40 0-10-6-20 0Z"/><path d="M30 52q1-28 20-33 19 5 20 33"/>',
+ '<rect x="10" y="22" width="80" height="57" rx="5" fill="#ffafbf"/><path d="M10 26l40 29 40-29M12 77l28-28m20 0 28 28"/>',
+ '<path fill="#ffd04a" d="M10 37h42V16l39 34-39 34V63H10Z"/>'
+];
+function pict(n){return `<svg class="pic" aria-hidden="true" viewBox="0 0 100 100" fill="none" stroke="#142d42" stroke-width="3.9" stroke-linecap="round" stroke-linejoin="round">${drawings[n]}</svg>`}
+function demoCard(k,n){
+ let is=k==='if',arr=is?IF:THEN;return `<div class="democard ${k}"><b>${is?'IF <small>もし</small>':'THEN <small>どうする？</small>'}</b>
+ <div>${btn('','slide:'+k+':-1','circle','back','aria-label="前の'+k+'カード"')}${pict(n+(is?0:6))}${btn('','slide:'+k+':1','circle','arrow','aria-label="次の'+k+'カード"')}</div><strong>${arr[n]}</strong></div>`
+}
+function gradeTabs(g){return `<div class="grades">${GRADES.map((name,j)=>`<button data-act="grade:${j}" aria-pressed="${j===g}">${name}<small>${mins(j)}分</small></button>`).join('')}</div>`}
+const choices=['講師派遣','ifLinkオープンコミュニティとの交流','ifLink NEXTの利用体験'];
+const contact='https://edutex.academy/contact';
+function pricing(){return `<section id="prices" class="block"><div class="wrap">
+ <div class="center"><span class="eyebrow">料金プラン</span><h2>まずは、無料の2コマから。</h2><p>学級単位でも、学校全体でも。教材はタブレット・印刷の両方で使えます。</p></div>
+ <div class="pricegrid">${[
+ ['基礎','0','先生の端末で無料登録',['基礎の2コマ','進行ガイドとワークシート','児童・生徒の登録は不要'],btn('無料で始める','register','outline','book')],
+ ['学級プラン','22,000','1学級あたり／年',['基礎＋発展の全8コマ','選んだ1学級で繰り返し利用','契約学級内で印刷・配布可'],go('学級で申し込む','apply/class','outline','','arrow')],
+ ['学校プラン','55,000','1校あたり／年',['基礎＋発展の全8コマ','校内の全学年・全学級で利用','校内の先生同士で教材を共有'],go('学校で申し込む','apply/school','','','arrow')]
+ ].map(([name,cost,period,items,action],i)=>`<article class="price p${i}"><h3>${name}</h3><b class="money">${cost}<small>円</small></b><div>${period}</div><ul>${items.map(t=>`<li>${icon('check',18)}${t}</li>`).join('')}</ul>${action}</article>`).join('')}</div>
+ <p class="caption">表示額は税込の導入参考価格です。年間プランは開始日から1年間、3学級以上なら学校プランがお得です。印刷費・端末代は含みません。正式な費用と提供条件は窓口での確認後に決まります。</p>
+ <div class="center">${go('学級数から費用を計算する','apply','plain','chart','next')}</div>
+ </div></section>`}
+function home(reg){return `<section class="wrap hero" id="top">
+ <div class="lead"><div class="kicker">小学校・中学校・高校向け 探究学習プログラム</div>
+ <h1><span>「もしも」</span>から、<br><mark>未来をつくろう。</mark></h1>
+ <p>身近な「困った」を、発明のタネに。<br>IFとTHENのカードをつないで、みんなで<br class="wide">暮らしを変えるアイデアを考えよう。</p>
+ <div class="row heroacts">${reg?go('授業を選ぶ','app','','book','arrow'):btn('無料で授業を始める'+icon('arrow'),'register','','book')}${go('カードを体験する','try','outline','play')}</div>
+ <div class="minifacts"><span>${icon('clock',18)}小学校45分／中高50分</span><span>${icon('book',18)}全8コマ・進行ガイド付き</span></div></div>
+ <img class="heroimg" fetchpriority="high" src="img/hero.webp" alt="雨を感じるIFと、傘を知らせるTHENをつなぐ3人の子どもたち" width="1536" height="1024">
+ </section>
+ <section class="try gridbg" id="try"><div class="wrap demo"><div class="trytext"><span class="eyebrow">カード体験</span><h2><em>IF</em> と <i>THEN</i> を<br>つないでみよう！</h2>
+ <p>「もし、雨がふったら」どうする？<br>左右の矢印でカードを入れ替えて、<br>新しい組み合わせを見つけよう。</p>
+ ${btn('おまかせで組み合わせる','mix','plain','shuffle')}</div>
+ <div class="demoarea"><div id="pair"></div><div id="result" aria-live="polite"></div></div></div></section>
+ <section class="block" id="lessons"><div class="wrap"><div class="center"><span class="eyebrow">授業一覧</span><h2>先生が選べる、8つの授業。</h2><p>どの1コマからでも始められます。校種を選ぶと、授業のお題が変わります。</p></div><div id="lineup"></div></div></section>
+ <section class="cream"><div class="block wrap options"><img src="img/workshop.webp" alt="学校の模型でセンサーの使い方を企業の人と考える様子" width="1152" height="768" loading="lazy">
+ <div><span class="eyebrow">オプション</span><h2>教室から、企業と共創へ。</h2><p>どの授業も先生だけで進められます。授業をさらに広げたいときは、外部の力も借りられます。</p>
+ <ul class="optlist"><li><b>講師派遣</b><br>1名・同日2コマまで 55,000円〜（税込参考価格、交通・宿泊費別）</li><li><b>ifLinkオープンコミュニティとの交流</b><br>会員企業への質問や、発表へのフィードバックを企画します。</li><li><b>ifLink NEXTの利用体験</b><br>企業の技術カードを探し、班のアイデアと組み合わせて、試し方を考えます。</li></ul>
+ <p class="caption">交流とNEXTは個別見積です。協力先・日程・利用権限の調整が必要です。会員資格やアカウントの発行は含みません。</p>
+ ${go('オプションを相談する','apply/option','outline','','arrow')}</div></div></section>
+ ${pricing()}
+ <section id="faq" class="block gridbg"><div class="wrap narrow"><div class="center"><span class="eyebrow">よくある質問</span><h2>授業を始める前に</h2></div>
+ ${[
+ ['1コマだけでも授業ができますか？','各授業に独立したお題・例・振り返りがあります。入門には02「IFとTHENをつなごう」がおすすめです。低学年には先生が設問を読み上げ、絵や口頭で答える方法も使えます。'],
+ ['端末やセンサーがなくても使えますか？','先生が進行ガイドとワークシートをA4で印刷すれば、紙と筆記用具で実施できます。実機を接続せず、カードや役割演技で動きを再現します。'],
+ ['子どもたちのアカウントは必要ですか？','不要です。先生が授業ごとのQRコードやリンクを配布します。記入内容は使用中のブラウザだけに保存され、先生には自動提出されません。共有端末では提出用に印刷・保存した後に消去してください。'],
+ ['発展教材はどうやって使いますか？','本申込の内容を作り、Edutex Campの公式フォームに貼り付けて送信します。利用条件の合意後に届く教材ファイルを、先生のアプリで読み込んでください。自動課金・自動更新はありません。']
+ ].map(([q,a])=>`<details><summary>${q}${icon('plus')}</summary><p>${a}</p></details>`).join('')}
+ <div class="center endbtn">${go('教材アプリを開く','app','','book','arrow')}</div></div></section>`}
+
