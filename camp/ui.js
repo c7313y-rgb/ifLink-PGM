@@ -31,7 +31,7 @@ function go(txt,hash,kind='',ic='',after=''){return `<a href="${hash==='app'&&!l
 function topBar(where,reg){
  const page=where==='home',student=where==='sheet';
  $('#header').innerHTML=`<div class="wrap head">${logo()}
- ${page?`<nav id="nav"><a href="#try">カード体験</a><a href="#lessons">授業一覧</a><a href="#prices">料金プラン</a><a href="#faq">よくある質問</a></nav>`:''}
+ ${page?`<nav id="nav"><a href="#try">カード体験</a><a href="#lessons">授業一覧</a><a href="#options">オプション</a><a href="#prices">料金プラン</a><a href="#faq">よくある質問</a></nav>`:''}
  <div class="row smallgap">${student?'<b class="pupilTag">ワークシート</b>':page?go('教材アプリを開く','app','dark compact','book','next'):where==='app'?btn(reg?'登録情報':'先生の無料登録','register','outline compact','school'):go('授業一覧','app','outline compact','grid')}
  ${page?`<button type="button" class="menubtn" aria-label="メニュー" aria-controls="nav" aria-expanded="false" data-act="menu">${icon('menu',26)}</button>`:''}</div></div>`;
  $('#footer').innerHTML=`<div class="wrap foot">${logo()}<div class="row">${student?'':'<a href="#prices">料金プラン</a><a href="#apply">本申込・ご相談</a>'}<button data-act="privacy">データの取り扱い</button></div></div>`
@@ -59,7 +59,15 @@ function demoCard(k,n){
  <div>${btn('','slide:'+k+':-1','circle','back','aria-label="前の'+k+'カード"')}${pict(n+(is?0:6))}${btn('','slide:'+k+':1','circle','arrow','aria-label="次の'+k+'カード"')}</div><strong>${arr[n]}</strong></div>`
 }
 function gradeTabs(g){return `<div class="grades">${GRADES.map((name,j)=>`<button data-act="grade:${j}" aria-pressed="${j===g}">${name}<small>${mins(j)}分</small></button>`).join('')}</div>`}
-const choices=['講師派遣','ifLinkオープンコミュニティとの交流','ifLink NEXTの利用体験'];
+const addOns=[
+ ['ogiri','ifLinkオオギリセット','ogiri.jpg','班でアイデアを出す','シーン・利用者・テーマのカードを引いてお題を決め、IFとTHENを組み合わせて解決策を考えます。'],
+ ['manual','ifLinkマニュアル','manual.jpg','先生が授業を準備する','ifLinkの仕組みやIF・THENの組み合わせ例を図解で確認できます。授業前の予習や班への説明にお使いください。'],
+ ['visit','ifLinkスタートアップCamp! 出前授業パッケージ','workshop.webp','学校で体験授業を開く','講師が学校を訪問して行う体験授業です。学年や人数、授業時間に合わせた内容や教材、日程についてご相談ください。']
+];
+const choices=['講師派遣','ifLinkオープンコミュニティとの交流','ifLink NEXTの利用体験',...addOns.map(a=>a[1])];
+function optionCards(){
+ return `<div class="extras">${addOns.map(([key,name,img,goal,desc])=>`<article><div class="sample"><img src="img/${img}" alt="${key==='visit'?'出前授業のイメージ':name+'の資料見本'}" loading="lazy"></div><div class="extraBody"><small>${goal}</small><h3>${name}</h3><p>${desc}</p>${go('この内容で相談する','apply/option/'+key,'outline small','','arrow')}</div></article>`).join('')}</div>`
+}
 const contact='https://edutex.academy/contact';
 const RATE=3000, MIN_STUDENTS=35, DISPATCH=55000;
 function annualFee(n){
@@ -93,11 +101,13 @@ function home(reg){return `<section class="wrap hero" id="top">
  ${btn('おまかせで組み合わせる','mix','plain','shuffle')}</div>
  <div class="demoarea"><div id="pair"></div><div id="result" aria-live="polite"></div></div></div></section>
  <section class="block" id="lessons"><div class="wrap"><div class="center"><span class="eyebrow">授業一覧</span><h2>先生が選べる、8つの授業。</h2><p>どの1コマからでも始められます。校種を選ぶと、授業のお題が変わります。</p></div><div id="lineup"></div></div></section>
- <section class="cream"><div class="block wrap options"><img src="img/workshop.webp" alt="学校の模型でセンサーの使い方を企業の人と考える様子" width="1152" height="768" loading="lazy">
- <div><span class="eyebrow">オプション</span><h2>教室から、企業と共創へ。</h2><p>どの授業も先生だけで進められます。授業をさらに広げたいときは、外部の力も借りられます。</p>
+ <section id="options" class="cream"><div class="block wrap">
+ <div class="center"><span class="eyebrow">オプションメニュー</span><h2>発想を広げる教材と、出前授業</h2><p>いずれも個別見積もりです。教材の部数や出前授業の実施条件はご相談ください。</p></div>
+ ${optionCards()}<div class="moreOptions">
+ <div><h3>講師派遣と企業との共創体験</h3><p>どの授業も先生だけで進められます。授業をさらに広げたいときは、外部の力も借りられます。</p>
  <ul class="optlist"><li><b>講師派遣</b><br>1名・同日2コマまで 55,000円〜（税込参考価格、交通・宿泊費別）</li><li><b>ifLinkオープンコミュニティとの交流</b><br>会員企業への質問や、発表へのフィードバックを企画します。</li><li><b>ifLink NEXTの利用体験</b><br>企業の技術カードを探し、班のアイデアと組み合わせて、試し方を考えます。</li></ul>
  <p class="caption">交流とNEXTは個別見積です。協力先・日程・利用権限の調整が必要です。会員資格やアカウントの発行は含みません。</p>
- ${go('オプションを相談する','apply/option','outline','','arrow')}</div></div></section>
+ ${go('オプションを相談する','apply/option','outline','','arrow')}</div></div></div></section>
  ${pricing()}
  <section id="faq" class="block gridbg"><div class="wrap narrow"><div class="center"><span class="eyebrow">よくある質問</span><h2>授業を始める前に</h2></div>
  ${[

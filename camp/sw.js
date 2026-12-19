@@ -1,5 +1,5 @@
-const prefix='iflink-pgm-camp-',version='20261219-1',cacheName=prefix+version;
-const files=['index.html','app.html','manifest.webmanifest','img/camp.svg','img/icon180.png','img/icon192.png','img/icon512.png','img/mask.png','img/hero.webp','img/workshop.webp','img/lessons.webp',...['style.css','device.css','lessons.js','qr.js','ui.js','device.js','app.js'].map(f=>f+'?v='+version)];
+const prefix='iflink-pgm-camp-',version='20261219-2',cacheName=prefix+version;
+const files=['index.html','app.html','manifest.webmanifest','img/camp.svg','img/icon180.png','img/icon192.png','img/icon512.png','img/mask.png','img/hero.webp','img/workshop.webp','img/manual.jpg','img/ogiri.jpg','img/lessons.webp',...['style.css','device.css','lessons.js','qr.js','ui.js','device.js','app.js'].map(f=>f+'?v='+version)];
 const base=self.registration.scope;
 const assets=new Map(files.map(f=>[new URL(f,base).pathname,new URL(f,base).href]));
 assets.set(new URL(base).pathname,new URL('index.html',base).href);

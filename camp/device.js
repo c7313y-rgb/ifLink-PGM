@@ -49,7 +49,9 @@ function dashboard(){
  document.title=heading+'｜'+NAME;
  let content;
  if(page==='settings')content=`<section class="panel"><h3>${esc(reg?.org||'先生の無料登録')}</h3><p>${licensed()?esc(lic.school)+' ／ '+esc(lic.scope)+' ・ '+lic.end+'まで':'基礎2コマは、この端末での無料登録で使えます。'}</p><div class="row">${btn(reg?'登録情報を変更':'無料登録','register','small','school')}${btn('教材ファイルを読み込む','import','outline small','upload')}</div></section>
- <section class="panel"><h3>年間プラン・オプション</h3><p>全8コマを1人年額3,000円（税込）で利用できます。最低年額105,000円（35名分）。講師派遣と共創体験は別途ご相談ください。</p>${go('料金・本申込','apply','outline small','next')}</section>
+ <section class="panel"><h3>年間プラン・オプション</h3><p>全8コマを1人年額3,000円（税込）で利用できます。最低年額105,000円（35名分）。</p>${go('料金・本申込','apply','outline small','next')}</section>
+ <section class="appExtra"><h3>オプションメニュー</h3><p>教材の部数や出前授業の実施条件はご相談ください。以下の3項目は個別見積もりです。</p>${optionCards()}
+ <p>講師派遣、ifLinkオープンコミュニティとの交流、ifLink NEXTの利用体験もご相談いただけます。</p>${go('オプションをまとめて相談する','apply/option','outline small','','arrow')}</section>
  <section class="panel"><h3>この端末での利用</h3><b id="connection"></b><p>準備完了後は通信がなくても保存済みの教材を開けます。新しい端末での初回利用や公式窓口には通信が必要です。登録・授業計画・回答は端末やブラウザをまたいで同期されません。</p><div class="row">${btn('追加方法','install','outline small','download')}${btn('データの取り扱い','privacy','plain small')}${go('サービス紹介','top','plain small','external')}</div></section>`;
  else if(page==='cards')content=`<div class="panel center"><h3>もし、こんなことが起きたら？</h3><p>左右の矢印でカードを変えて、発明の組み合わせを試そう。</p><div class="demoarea"><div id="pair"></div><div id="result" aria-live="polite"></div></div><div class="row">${btn('シャッフル','mix','outline','shuffle')}${btn('授業 02 を開く','open:1','','book')}</div></div>`;
  else if(page==='plan')content=`<div class="row between panel"><h3>${n}コマ・合計${mins(grade)*n}分</h3>${n?btn('計画を印刷','printplan','outline small','print'):''}</div>${n?'<p>矢印で順番を変更できます。「追加済み」を押すと計画から外れます。</p>'+listLessons(true):'<div class="empty">授業一覧のしおりを押して、使いたい授業を追加しましょう。</div>'}${go('授業を選ぶ','app','outline small','plus')}`;

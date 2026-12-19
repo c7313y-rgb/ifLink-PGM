@@ -168,17 +168,17 @@ function estimate(n,plan,dispatch=false){
  const base=optionOnly?{students:n,billed:0,fee:0}:annualFee(n);
  return {...base,kind:optionOnly?'オプションのみ':'年間プラン',total:base.fee+(dispatch?DISPATCH:0)}
 }
-function application(mode){
+function application(mode,selected){
  return `<div class="workspace"><div class="wrap narrow">${navHome()}<span class="eyebrow">先生・学校ご担当者向け</span><h1>見積もりと本申込</h1><p>授業の規模に合わせて費用を計算し、Edutex Campの公式窓口へ送る文面を作成します。</p>
  <article class="panel"><form id="quote"><div class="twocol"><label>校種<select name="g">${GRADES.map((x,j)=>`<option ${j===grade?'selected':''}>${x}</option>`).join('')}</select></label>
  <label>利用予定の児童・生徒数（名）<input name="count" type="number" inputmode="numeric" value="${MIN_STUDENTS}" required min="1" step="1"></label></div>
  <label>プラン<select name="plan"><option value="annual">年間プラン　1人年額3,000円（税込）</option><option value="option" ${mode==='option'?'selected':''}>オプションのみ相談</option></select></label>
  <p id="feeRule" class="caption">年間教材費は1申込あたり最低35名分の105,000円（税込）です。35名未満の場合も実際の利用人数を入力してください。</p>
  <div class="tint" id="sum" aria-live="polite"></div>
- <fieldset><legend>希望オプション（複数可）</legend>${choices.map((t,j)=>`<label class="check"><input type="checkbox" name="o${j}">${t}<small>${j===0?'55,000円〜／回':'個別見積'}</small></label>`).join('')}</fieldset>
+ <fieldset><legend>希望オプション（複数可）</legend>${choices.map((t,j)=>`<label class="check"><input type="checkbox" name="o${j}" ${mode==='option'&&selected&&addOns[j-3]?.[0]===selected?'checked':''}>${t}<small>${j===0?'55,000円〜／回':'個別見積'}</small></label>`).join('')}</fieldset>
  <label>希望時期（任意）<input name="when" maxlength="40" placeholder="例　次年度の1学期"></label>
  <div id="total" class="tint" aria-live="polite"></div>
- <p class="caption">講師派遣は1名・同日2コマまでの基本額で計算し、交通・宿泊費は別途です。企業交流・NEXTの費用は含みません。</p>
+ <p class="caption">講師派遣は1名・同日2コマまでの基本額で計算し、交通・宿泊費は別途です。個別見積の費用は概算に含みません。出前授業パッケージのみをご希望の場合、講師派遣を重ねて選ぶ必要はありません。</p>
  <h3>公式窓口へ送る内容</h3><label>ご用件<select name="goal"><option>見積もり相談</option><option ${['annual','class','school'].includes(mode)?'selected':''}>本申込希望</option></select></label>
  <textarea rows="9" id="request" readonly aria-label="申込文"></textarea>
  <div class="row">${btn('文面をコピー','copyform','outline','copy')}<a class="btn" rel="noopener noreferrer" target="_blank" href="${contact}">公式フォームを開く ${icon('external')}</a></div></form>
@@ -188,7 +188,7 @@ function application(mode){
 function quote(){
  const f=$('#quote').elements,n=Number(f.count.value),mode=f.plan.value,opts=choices.filter((_,j)=>f['o'+j].checked);
  const valid=f.count.checkValidity()&&Number.isSafeInteger(n)&&n>=1&&Number.isSafeInteger(n*RATE+DISPATCH);
- const annual=mode!=='option',dispatch=f.o0.checked,extra=f.o1.checked||f.o2.checked;
+ const annual=mode!=='option',dispatch=f.o0.checked,extra=opts.some(o=>o!==choices[0]);
  $('#feeRule').hidden=!annual;
  $('#sum').hidden=!annual&&valid;
  $('[data-act="copyform"]').disabled=!valid;
@@ -254,7 +254,7 @@ async function route(){
  document.body.classList.remove('teacher');modal.close();current=null;$('#printed').innerHTML='';document.title=NAME+'｜小・中・高校のための探究学習';
  if(sections.some(x=>x[0]===where)){redraw()}
  else if(where==='apply'){
- topBar('other',reg);root.innerHTML=application(a);$('#quote').oninput=quote;$('#quote').onsubmit=e=>e.preventDefault();quote();
+ topBar('other',reg);root.innerHTML=application(a,b);$('#quote').oninput=quote;$('#quote').onsubmit=e=>e.preventDefault();quote();
  }else if(['guide','work'].includes(where)&&GRADES[g]&&CATALOG[i]){
  const isSheet=where==='work';
  if(!isSheet){grade=g;write('grade',g)}
@@ -271,7 +271,7 @@ async function route(){
  else{root.innerHTML=guide(g,i,e);delivery()}
  }else{
  topBar('home',reg);root.innerHTML=home(reg);loadLineup();drawDemo();
- if(['try','lessons','prices','faq'].includes(where)){requestAnimationFrame(()=>document.getElementById(where)?.scrollIntoView());return}
+ if(['try','lessons','options','prices','faq'].includes(where)){requestAnimationFrame(()=>document.getElementById(where)?.scrollIntoView());return}
  }
  window.scrollTo(0,0);
 }
