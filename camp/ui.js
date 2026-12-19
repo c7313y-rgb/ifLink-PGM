@@ -64,6 +64,9 @@ const addOns=[
  ['manual','ifLinkマニュアル','manual.jpg','先生が授業を準備する','ifLinkの仕組みやIF・THENの組み合わせ例を図解で確認できます。授業前の予習や班への説明にお使いください。'],
  ['visit','ifLinkスタートアップCamp! 出前授業パッケージ','workshop.webp','学校で体験授業を開く','講師が学校を訪問して行う体験授業です。学年や人数、授業時間に合わせた内容や教材、日程についてご相談ください。']
 ];
+function nextLink(){
+ return `<a class="btn small nextTrial" href="https://c7313y-rgb.github.io/ifLink-NEXTver.3/" target="_blank" rel="noopener noreferrer" title="新しいタブで開く">ifLink NEXTを体験する${icon('external',17)}</a>`
+}
 const choices=['講師派遣','ifLinkオープンコミュニティとの交流','ifLink NEXTの利用体験',...addOns.map(a=>a[1])];
 const ogiriParts=[
  ['scene','お題を決めるカード','災害時や飲食店のシーン、利用者、自動化などのテーマを示すカード','シーン・利用者・テーマから1枚ずつ選びます。たとえば「飲食店 × 利用者 × 自動化」。お店を使う人は、どんなときに困るでしょうか。'],
@@ -119,7 +122,7 @@ function home(reg){return `<section class="wrap hero" id="top">
  <div class="center"><span class="eyebrow">オプションメニュー</span><h2>発想を広げる教材と、出前授業</h2><p>いずれも個別見積もりです。教材の部数や出前授業の実施条件はご相談ください。</p></div>
  ${optionCards()}<div class="moreOptions">
  <div><h3>講師派遣と企業との共創体験</h3><p>どの授業も先生だけで進められます。授業をさらに広げたいときは、外部の力も借りられます。</p>
- <ul class="optlist"><li><b>講師派遣</b><br>1名・同日2コマまで 55,000円〜（税込参考価格、交通・宿泊費別）</li><li><b>ifLinkオープンコミュニティとの交流</b><br>会員企業への質問や、発表へのフィードバックを企画します。</li><li><b>ifLink NEXTの利用体験</b><br>企業の技術カードを探し、班のアイデアと組み合わせて、試し方を考えます。</li></ul>
+ <ul class="optlist"><li><b>講師派遣</b><br>1名・同日2コマまで 55,000円〜（税込参考価格、交通・宿泊費別）</li><li><b>ifLinkオープンコミュニティとの交流</b><br>会員企業への質問や、発表へのフィードバックを企画します。</li><li><b>ifLink NEXTの利用体験</b><br>企業の技術カードを探し、班のアイデアと組み合わせて、試し方を考えます。<br>${nextLink()}</li></ul>
  <p class="caption">交流とNEXTは個別見積です。協力先・日程・利用権限の調整が必要です。会員資格やアカウントの発行は含みません。</p>
  ${go('オプションを相談する','apply/option','outline','','arrow')}</div></div></div></section>
  ${pricing()}

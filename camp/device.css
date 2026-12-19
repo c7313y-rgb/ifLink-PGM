@@ -107,3 +107,5 @@ body{padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
 .kitParts p{font-size:15px;margin:0}
 @container(max-width:620px){.kitParts article{grid-template-columns:1fr}.kitParts article>div{padding:16px}.kitParts img{max-height:195px}}
 }
+
+@media screen{.appExtra>.row{margin-top:14px}.optlist .nextTrial{margin:12px 0 4px}#quote .nextTrial{margin:0 0 6px;max-width:100%;padding-inline:14px}}
