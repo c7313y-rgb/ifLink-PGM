@@ -60,13 +60,27 @@ function demoCard(k,n){
 }
 function gradeTabs(g){return `<div class="grades">${GRADES.map((name,j)=>`<button data-act="grade:${j}" aria-pressed="${j===g}">${name}<small>${mins(j)}分</small></button>`).join('')}</div>`}
 const addOns=[
- ['ogiri','ifLinkオオギリセット','ogiri.jpg','班でアイデアを出す','シーン・利用者・テーマのカードを引いてお題を決め、IFとTHENを組み合わせて解決策を考えます。'],
+ ['ogiri','ifLinkオオギリセット','ogiri-contents.jpg','班でアイデアを出す','シーン・利用者・テーマのカードでお題を決め、IF-THENカードで解決策を考えます。活用レシピもご覧ください。'],
  ['manual','ifLinkマニュアル','manual.jpg','先生が授業を準備する','ifLinkの仕組みやIF・THENの組み合わせ例を図解で確認できます。授業前の予習や班への説明にお使いください。'],
  ['visit','ifLinkスタートアップCamp! 出前授業パッケージ','workshop.webp','学校で体験授業を開く','講師が学校を訪問して行う体験授業です。学年や人数、授業時間に合わせた内容や教材、日程についてご相談ください。']
 ];
 const choices=['講師派遣','ifLinkオープンコミュニティとの交流','ifLink NEXTの利用体験',...addOns.map(a=>a[1])];
+const ogiriParts=[
+ ['scene','お題を決めるカード','災害時や飲食店のシーン、利用者、自動化などのテーマを示すカード','シーン・利用者・テーマから1枚ずつ選びます。たとえば「飲食店 × 利用者 × 自動化」。お店を使う人は、どんなときに困るでしょうか。'],
+ ['tech','IF-THENカード','GPS位置、人感センサー、パトライト、アラームなどの技術カード','青緑のIFは「もし〜なら」、ピンクのTHENは「〜する」。人感センサーやGPS位置などの条件と、アラームやパトライトなどの動作を組み合わせます。'],
+ ['cases','活用レシピ','環境センシング、渋谷なう、シェイクシェイク！の事例シート','資料には「環境センシング」「渋谷なう」「シェイクシェイク！」の例があります。スマホを振ると音が鳴る例では、何がIFで、何がTHENでしょうか。']
+];
+function ogiriDetails(){
+ return `<div class="kitParts">${ogiriParts.map(([id,title,alt,desc],i)=>`<article><a href="img/ogiri-${id}.jpg" target="_blank" rel="noopener" aria-label="${title}の画像を拡大（新しいタブ）"><img src="img/ogiri-${id}.jpg" alt="${alt}"><span>${icon('search',16)} 拡大</span></a><div><small>STEP 0${i+1}</small><h3>${title}</h3><p>${desc}</p></div></article>`).join('')}</div>
+ <div class="tint"><b>授業での発想例　飲食店で席を探す人へ</b><p>もし、席のセンサーが空席を検知したら、入口のランプを点灯する。荷物を置いたまま席を離れたときは、どうすればよいでしょうか。</p></div>
+ <p class="caption">画像は「ifLink オオギリセット」の資料見本です。カードの枚数、機器の同梱有無、レシピの利用環境、料金についてはご相談ください。</p>`
+}
+function ogiriPage(){
+ const app=location.pathname.endsWith('/app.html');
+ return `<div class="workspace"><div class="wrap narrow kitPage"><div class="crumb">${go('オプションに戻る',app?'settings':'options','plain','back')}</div><span class="eyebrow">オプション教材</span><h1>ifLinkオオギリセットの中身</h1><p>どんな人の、どんな困りごとを解決する？　カードを組み合わせて、班で発明を考えます。</p>${ogiriDetails()}<div class="row endbtn">${go('セットについて相談する','apply/option/ogiri','','','arrow')}${go('IFとTHENを試す','cards','outline','layers')}</div></div></div>`
+}
 function optionCards(){
- return `<div class="extras">${addOns.map(([key,name,img,goal,desc])=>`<article><div class="sample"><img src="img/${img}" alt="${key==='visit'?'出前授業のイメージ':name+'の資料見本'}" loading="lazy"></div><div class="extraBody"><small>${goal}</small><h3>${name}</h3><p>${desc}</p>${go('この内容で相談する','apply/option/'+key,'outline small','','arrow')}</div></article>`).join('')}</div>`
+ return `<div class="extras">${addOns.map(([key,name,img,goal,desc])=>`<article><div class="sample"><img src="img/${img}" alt="${key==='visit'?'出前授業のイメージ':name+'の資料見本'}" loading="lazy"></div><div class="extraBody"><small>${goal}</small><h3>${name}</h3><p>${desc}</p>${key==='ogiri'?go('セットの中身を見る','ogiri','small','book'):''}${go('この内容で相談する','apply/option/'+key,'outline small','','arrow')}</div></article>`).join('')}</div>`
 }
 const contact='https://edutex.academy/contact';
 const RATE=3000, MIN_STUDENTS=35, DISPATCH=55000;

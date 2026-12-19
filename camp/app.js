@@ -93,7 +93,7 @@ function guide(g,i,e){
  <div class="guidegrid"><article class="panel"><div class="row between"><h2>授業進行ガイド</h2>${btn('ガイド印刷','printguide','outline small','print')}</div>${guideCore(g,i,e)}</article>
  <aside class="panel"><h3>教材の使い方を選ぶ</h3><p>児童・生徒のアカウントは不要です。</p>
  <div class="modes">${btn('タブレット','mode:tablet','mode','tablet','aria-pressed="true"') }${btn('印刷','mode:paper','mode','print','aria-pressed="false"')}</div>
- <div id="delivery"></div></aside></div></div></div>`
+ <div id="delivery"></div>${[1,2,3].includes(i)?btn('オオギリセットの中身を見る','kit','plain full','book'):''}</aside></div></div></div>`
 }
 function workHash(g,i){return 'work/'+g+'/'+i+(i>=2?'/'+lic.links[g+'-'+i]:'')}
 function qrSVG(url){
@@ -176,6 +176,7 @@ function application(mode,selected){
  <p id="feeRule" class="caption">年間教材費は1申込あたり最低35名分の105,000円（税込）です。35名未満の場合も実際の利用人数を入力してください。</p>
  <div class="tint" id="sum" aria-live="polite"></div>
  <fieldset><legend>希望オプション（複数可）</legend>${choices.map((t,j)=>`<label class="check"><input type="checkbox" name="o${j}" ${mode==='option'&&selected&&addOns[j-3]?.[0]===selected?'checked':''}>${t}<small>${j===0?'55,000円〜／回':'個別見積'}</small></label>`).join('')}</fieldset>
+ ${btn('ifLinkオオギリセットの中身を見る','kit','plain','book')}
  <label>希望時期（任意）<input name="when" maxlength="40" placeholder="例　次年度の1学期"></label>
  <div id="total" class="tint" aria-live="polite"></div>
  <p class="caption">講師派遣は1名・同日2コマまでの基本額で計算し、交通・宿泊費は別途です。個別見積の費用は概算に含みません。出前授業パッケージのみをご希望の場合、講師派遣を重ねて選ぶ必要はありません。</p>
@@ -218,6 +219,7 @@ function handle(act,el){
  if(current?.i>=2&&current.end<today())return route();
  if(deviceAction(a,b))return;
  switch(a){
+ case 'kit':dialog('ifLinkオオギリセットの中身',ogiriDetails()+btn('閉じて戻る','close','outline full'));modal.scrollTop=0;break;
  case 'menu':el.setAttribute('aria-expanded',$('#nav').classList.toggle('open'));break;
  case 'close':modal.close();break;
  case 'register':popReg();break;
@@ -253,6 +255,7 @@ async function route(){
  const [where,a,b,token]=(location.hash.slice(1)||(location.pathname.endsWith('/app.html')||standalone()?'app':'top')).split('/'),g=Number(a),i=Number(b);
  document.body.classList.remove('teacher');modal.close();current=null;$('#printed').innerHTML='';document.title=NAME+'｜小・中・高校のための探究学習';
  if(sections.some(x=>x[0]===where)){redraw()}
+ else if(where==='ogiri'){topBar('other',reg);root.innerHTML=ogiriPage();document.title='ifLinkオオギリセットの中身｜'+NAME}
  else if(where==='apply'){
  topBar('other',reg);root.innerHTML=application(a,b);$('#quote').oninput=quote;$('#quote').onsubmit=e=>e.preventDefault();quote();
  }else if(['guide','work'].includes(where)&&GRADES[g]&&CATALOG[i]){
