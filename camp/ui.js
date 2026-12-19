@@ -64,6 +64,12 @@ const addOns=[
  ['manual','ifLinkマニュアル','manual.jpg','先生が授業を準備する','ifLinkの仕組みやIF・THENの組み合わせ例を図解で確認できます。授業前の予習や班への説明にお使いください。'],
  ['visit','ifLinkスタートアップCamp! 出前授業パッケージ','workshop.webp','学校で体験授業を開く','講師が学校を訪問して行う体験授業です。学年や人数、授業時間に合わせた内容や教材、日程についてご相談ください。']
 ];
+function ogiriVideo(){
+ return `<a class="btn small ogiriVideo" href="https://youtu.be/-2KEtmWlTmU" target="_blank" rel="noopener noreferrer" title="YouTubeで動画を開く">${icon('play',18)}iflinkオオギリコンセプト</a>`
+}
+function communityIntro(){
+ return `<div class="communityIntro"><a href="https://iflink.jp/" target="_blank" rel="noopener noreferrer" title="公式サイトを新しいタブで開く">一般社団法人ifLinkオープンコミュニティ ${icon('external',16)}</a><p>さまざまな業種の企業や団体が集まり、誰もがIoTを使えるように、技術やアイデアを持ち寄って新しい使い方を考える団体です。</p></div>`
+}
 function nextLink(){
  return `<a class="btn small nextTrial" href="https://c7313y-rgb.github.io/ifLink-NEXTver.3/" target="_blank" rel="noopener noreferrer" title="新しいタブで開く">ifLink NEXTを体験する${icon('external',17)}</a>`
 }
@@ -74,7 +80,7 @@ const ogiriParts=[
  ['cases','活用レシピ','環境センシング、渋谷なう、シェイクシェイク！の事例シート','資料には「環境センシング」「渋谷なう」「シェイクシェイク！」の例があります。スマホを振ると音が鳴る例では、何がIFで、何がTHENでしょうか。']
 ];
 function ogiriDetails(){
- return `<div class="kitParts">${ogiriParts.map(([id,title,alt,desc],i)=>`<article><a href="img/ogiri-${id}.jpg" target="_blank" rel="noopener" aria-label="${title}の画像を拡大（新しいタブ）"><img src="img/ogiri-${id}.jpg" alt="${alt}"><span>${icon('search',16)} 拡大</span></a><div><small>STEP 0${i+1}</small><h3>${title}</h3><p>${desc}</p></div></article>`).join('')}</div>
+ return `<div class="kitVideo">${ogiriVideo()}<small>YouTubeで動画を見る</small></div><div class="kitParts">${ogiriParts.map(([id,title,alt,desc],i)=>`<article><a href="img/ogiri-${id}.jpg" target="_blank" rel="noopener" aria-label="${title}の画像を拡大（新しいタブ）"><img src="img/ogiri-${id}.jpg" alt="${alt}"><span>${icon('search',16)} 拡大</span></a><div><small>STEP 0${i+1}</small><h3>${title}</h3><p>${desc}</p></div></article>`).join('')}</div>
  <div class="tint"><b>授業での発想例　飲食店で席を探す人へ</b><p>もし、席のセンサーが空席を検知したら、入口のランプを点灯する。荷物を置いたまま席を離れたときは、どうすればよいでしょうか。</p></div>
  <p class="caption">画像は「ifLink オオギリセット」の資料見本です。カードの枚数、機器の同梱有無、レシピの利用環境、料金についてはご相談ください。</p>`
 }
@@ -83,7 +89,7 @@ function ogiriPage(){
  return `<div class="workspace"><div class="wrap narrow kitPage"><div class="crumb">${go('オプションに戻る',app?'settings':'options','plain','back')}</div><span class="eyebrow">オプション教材</span><h1>ifLinkオオギリセットの中身</h1><p>どんな人の、どんな困りごとを解決する？　カードを組み合わせて、班で発明を考えます。</p>${ogiriDetails()}<div class="row endbtn">${go('セットについて相談する','apply/option/ogiri','','','arrow')}${go('IFとTHENを試す','cards','outline','layers')}</div></div></div>`
 }
 function optionCards(){
- return `<div class="extras">${addOns.map(([key,name,img,goal,desc])=>`<article><div class="sample"><img src="img/${img}" alt="${key==='visit'?'出前授業のイメージ':name+'の資料見本'}" loading="lazy"></div><div class="extraBody"><small>${goal}</small><h3>${name}</h3><p>${desc}</p>${key==='ogiri'?go('セットの中身を見る','ogiri','small','book'):''}${go('この内容で相談する','apply/option/'+key,'outline small','','arrow')}</div></article>`).join('')}</div>`
+ return `<div class="extras">${addOns.map(([key,name,img,goal,desc])=>`<article><div class="sample"><img src="img/${img}" alt="${key==='visit'?'出前授業のイメージ':name+'の資料見本'}" loading="lazy"></div><div class="extraBody"><small>${goal}</small><h3>${name}</h3><p>${desc}</p>${key==='ogiri'?ogiriVideo()+go('セットの中身を見る','ogiri','small','book'):''}${go('この内容で相談する','apply/option/'+key,'outline small','','arrow')}</div></article>`).join('')}</div>`
 }
 const contact='https://edutex.academy/contact';
 const RATE=3000, MIN_STUDENTS=35, DISPATCH=55000;
@@ -122,7 +128,7 @@ function home(reg){return `<section class="wrap hero" id="top">
  <div class="center"><span class="eyebrow">オプションメニュー</span><h2>発想を広げる教材と、出前授業</h2><p>いずれも個別見積もりです。教材の部数や出前授業の実施条件はご相談ください。</p></div>
  ${optionCards()}<div class="moreOptions">
  <div><h3>講師派遣と企業との共創体験</h3><p>どの授業も先生だけで進められます。授業をさらに広げたいときは、外部の力も借りられます。</p>
- <ul class="optlist"><li><b>講師派遣</b><br>1名・同日2コマまで 55,000円〜（税込参考価格、交通・宿泊費別）</li><li><b>ifLinkオープンコミュニティとの交流</b><br>会員企業への質問や、発表へのフィードバックを企画します。</li><li><b>ifLink NEXTの利用体験</b><br>企業の技術カードを探し、班のアイデアと組み合わせて、試し方を考えます。<br>${nextLink()}</li></ul>
+ <ul class="optlist"><li><b>講師派遣</b><br>1名・同日2コマまで 55,000円〜（税込参考価格、交通・宿泊費別）</li><li><b>会員企業との共創体験</b>${communityIntro()}児童・生徒が会員企業に質問したり、発表したアイデアに意見をもらったりする機会を企画します。</li><li><b>ifLink NEXTの利用体験</b><br>企業の技術カードを探し、班のアイデアと組み合わせて、試し方を考えます。<br>${nextLink()}</li></ul>
  <p class="caption">交流とNEXTは個別見積です。協力先・日程・利用権限の調整が必要です。会員資格やアカウントの発行は含みません。</p>
  ${go('オプションを相談する','apply/option','outline','','arrow')}</div></div></div></section>
  ${pricing()}

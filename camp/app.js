@@ -175,7 +175,7 @@ function application(mode,selected){
  <label>プラン<select name="plan"><option value="annual">年間プラン　1人年額3,000円（税込）</option><option value="option" ${mode==='option'?'selected':''}>オプションのみ相談</option></select></label>
  <p id="feeRule" class="caption">年間教材費は1申込あたり最低35名分の105,000円（税込）です。35名未満の場合も実際の利用人数を入力してください。</p>
  <div class="tint" id="sum" aria-live="polite"></div>
- <fieldset><legend>希望オプション（複数可）</legend>${choices.map((t,j)=>`<label class="check"><input type="checkbox" name="o${j}" ${mode==='option'&&selected&&addOns[j-3]?.[0]===selected?'checked':''}>${t}<small>${j===0?'55,000円〜／回':'個別見積'}</small></label>${j===2?nextLink():''}`).join('')}</fieldset>
+ <fieldset><legend>希望オプション（複数可）</legend>${choices.map((t,j)=>`<label class="check"><input type="checkbox" name="o${j}" ${mode==='option'&&selected&&addOns[j-3]?.[0]===selected?'checked':''}>${t}<small>${j===0?'55,000円〜／回':'個別見積'}</small></label>${j===1?communityIntro():j===2?nextLink():j===3?ogiriVideo():''}`).join('')}</fieldset>
  ${btn('ifLinkオオギリセットの中身を見る','kit','plain','book')}
  <label>希望時期（任意）<input name="when" maxlength="40" placeholder="例　次年度の1学期"></label>
  <div id="total" class="tint" aria-live="polite"></div>

@@ -109,3 +109,15 @@ body{padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
 }
 
 @media screen{.appExtra>.row{margin-top:14px}.optlist .nextTrial{margin:12px 0 4px}#quote .nextTrial{margin:0 0 6px;max-width:100%;padding-inline:14px}}
+
+@media screen{
+.communityIntro{background:#eff9f7;color:var(--ink);border-radius:14px;padding:15px 18px;margin:10px 0 14px;font-size:15px}
+.communityIntro a{color:#006968;text-decoration:underline;text-underline-offset:4px;line-height:1.9}
+.communityIntro a svg{vertical-align:middle}
+.communityIntro p{margin:6px 0 0;font-size:14px}
+.kitVideo{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:18px 0}
+.kitVideo small{color:var(--muted)}
+.btn.ogiriVideo{background:#bc224c;border-color:#bc224c;color:white;padding-inline:12px;gap:5px;max-width:100%;font-size:14px}
+.btn.ogiriVideo:hover{background:#97193b;border-color:#97193b}
+.btn.ogiriVideo svg{fill:currentColor;flex:none}
+}
