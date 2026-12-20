@@ -88,8 +88,16 @@ function ogiriPage(){
  const app=location.pathname.endsWith('/app.html');
  return `<div class="workspace"><div class="wrap narrow kitPage"><div class="crumb">${go('オプションに戻る',app?'settings':'options','plain','back')}</div><span class="eyebrow">オプション教材</span><h1>ifLinkオオギリセットの中身</h1><p>どんな人の、どんな困りごとを解決する？　カードを組み合わせて、班で発明を考えます。</p>${ogiriDetails()}<div class="row endbtn">${go('セットについて相談する','apply/option/ogiri','','','arrow')}${go('IFとTHENを試す','cards','outline','layers')}</div></div></div>`
 }
+const XD_GAME='https://c7313y-rgb.github.io/iflink-camp-sega-xd/';
+function gameFeature(){
+ return `<a class="xdGame" href="${XD_GAME}" target="_blank" rel="noopener noreferrer" title="ifLink Camp SEGA XD エディションを新しいタブで開く">
+ <span class="xdShot"><img src="img/xd-game.webp" alt="ifLink Camp SEGA XD エディションのメニュー画面" loading="lazy"></span>
+ <span class="xdBody"><small>デジタル教材 ・ ブラウザですぐに体験</small><b>ifLink Camp SEGA XD エディション</b>
+ <span>IF／THENカード50枚を使うゲームアプリ。「瞬発力＆ひらめき」「記憶力」「連想力＆ひらめき」の3モードを、実況と効果音つきで遊べます。PC・タブレット・スマホに対応し、1人でも、班やクラスでも使えます。</span>
+ <span class="btn xdBtn">${icon('play',18)}アプリで体験する${icon('external',17)}</span></span></a>`
+}
 function optionCards(){
- return `<div class="extras">${addOns.map(([key,name,img,goal,desc])=>`<article><div class="sample"><img src="img/${img}" alt="${key==='visit'?'出前授業のイメージ':name+'の資料見本'}" loading="lazy"></div><div class="extraBody"><small>${goal}</small><h3>${name}</h3><p>${desc}</p>${key==='ogiri'?ogiriVideo()+go('セットの中身を見る','ogiri','small','book'):''}${go('この内容で相談する','apply/option/'+key,'outline small','','arrow')}</div></article>`).join('')}</div>`
+ return `<div class="extras">${addOns.map(([key,name,img,goal,desc])=>`<article><div class="sample"><img src="img/${img}" alt="${key==='visit'?'出前授業のイメージ':name+'の資料見本'}" loading="lazy"></div><div class="extraBody"><small>${goal}</small><h3>${name}</h3><p>${desc}</p>${key==='ogiri'?ogiriVideo()+go('セットの中身を見る','ogiri','small','book'):''}${go('この内容で相談する','apply/option/'+key,'outline small','','arrow')}</div></article>`).join('')}</div>${gameFeature()}`
 }
 const contact='https://edutex.academy/contact';
 const RATE=3000, MIN_STUDENTS=35, DISPATCH=55000;
