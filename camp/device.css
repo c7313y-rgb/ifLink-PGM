@@ -145,3 +145,18 @@ body{padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
 .xdNav{color:inherit}
 .xdNav svg{color:#e2a400}
 @media (max-width:760px){.xdMini{grid-template-columns:1fr}.xdMini>.xdBtn{margin:0 18px 18px;align-self:flex-start}}
+
+.sample.photo{padding:0}
+.sample.photo img{object-fit:cover;mix-blend-mode:normal}
+.photoFig{margin:0}
+.photoFig img{display:block;width:100%;height:auto;border-radius:16px;border:1px solid var(--line);background:white}
+.photoFig figcaption{margin-top:8px;font-size:14px;color:var(--muted);line-height:1.6}
+.photoFig figcaption b{display:block;color:var(--ink);font-size:16px}
+.flowFig{margin:22px 0 8px}
+.kitPage .photoFig+.caption,.photoFig+.caption{margin-top:14px}
+.moreOptions{display:grid;grid-template-columns:minmax(0,46%) 1fr;gap:28px;align-items:start}
+.appExtra .coFig{max-width:640px;margin:6px 0 14px}
+.classPhotos{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:30px}
+.classPhotos img{aspect-ratio:3/2;object-fit:cover}
+@media(max-width:860px){.moreOptions{grid-template-columns:1fr;gap:18px}}
+@media(max-width:540px){.classPhotos{grid-template-columns:1fr;gap:14px}}

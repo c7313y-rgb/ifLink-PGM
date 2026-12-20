@@ -60,15 +60,21 @@ function demoCard(k,n){
 }
 function gradeTabs(g){return `<div class="grades">${GRADES.map((name,j)=>`<button data-act="grade:${j}" aria-pressed="${j===g}">${name}<small>${mins(j)}分</small></button>`).join('')}</div>`}
 const addOns=[
- ['ogiri','ifLinkオオギリセット','ogiri-contents.jpg','班でアイデアを出す','シーン・利用者・テーマのカードでお題を決め、IF-THENカードで解決策を考えます。活用レシピもご覧ください。'],
+ ['ogiri','ifLinkオオギリセット','ogiri-flow.jpg','班でアイデアを出す','シーン・利用者・テーマのカードでお題を決め、IF-THENカードで解決策を考えます。活用レシピもご覧ください。'],
  ['manual','ifLinkマニュアル','manual.jpg','先生が授業を準備する','ifLinkの仕組みやIF・THENの組み合わせ例を図解で確認できます。授業前の予習や班への説明にお使いください。'],
- ['visit','ifLinkスタートアップCamp! 出前授業パッケージ','workshop.webp','学校で体験授業を開く','講師が学校を訪問して行う体験授業です。学年や人数、授業時間に合わせた内容や教材、日程についてご相談ください。']
+ ['visit','ifLinkスタートアップCamp! 出前授業パッケージ','visit.jpg','学校で体験授業を開く','講師が学校を訪問して行う体験授業です。学年や人数、授業時間に合わせた内容や教材、日程についてご相談ください。']
 ];
 function ogiriVideo(){
  return `<a class="btn small ogiriVideo" href="https://youtu.be/-2KEtmWlTmU" target="_blank" rel="noopener noreferrer" title="YouTubeで動画を開く">${icon('play',18)}iflinkオオギリコンセプト</a>`
 }
 function communityIntro(){
  return `<div class="communityIntro"><a href="https://iflink.jp/" target="_blank" rel="noopener noreferrer" title="公式サイトを新しいタブで開く">一般社団法人ifLinkオープンコミュニティ ${icon('external',16)}</a><p>さまざまな業種の企業や団体が集まり、誰もがIoTを使えるように、技術やアイデアを持ち寄って新しい使い方を考える団体です。</p></div>`
+}
+function cocreateFigure(){
+ return `<figure class="photoFig coFig"><img src="img/cocreate.jpg" alt="高校生が企業や来場者の前でアイデアを発表し、ifLinkフェスで参加者が集合したようす" loading="lazy" width="1068" height="635"><figcaption>共創体験のイメージ　発表・交流の場（ifLinkフェス）</figcaption></figure>`
+}
+function classPhotos(){
+ return `<div class="classPhotos"><figure class="photoFig"><img src="img/class-group.jpg" alt="付箋を貼った模造紙を囲み、班で話し合う生徒たち" loading="lazy" width="795" height="551"><figcaption>付箋を使って、班でアイデアを広げる</figcaption></figure><figure class="photoFig"><img src="img/class-device.jpg" alt="ノートパソコンの画面をのぞき込みながら話し合う小学生" loading="lazy" width="766" height="522"><figcaption>端末を使い、友だちと考えを確かめる</figcaption></figure></div>`
 }
 function nextLink(){
  return `<a class="btn small nextTrial" href="https://c7313y-rgb.github.io/ifLink-NEXTver.3/" target="_blank" rel="noopener noreferrer" title="新しいタブで開く">ifLink NEXTを体験する${icon('external',17)}</a>`
@@ -79,9 +85,14 @@ const ogiriParts=[
  ['tech','IF-THENカード','GPS位置、人感センサー、パトライト、アラームなどの技術カード','青緑のIFは「もし〜なら」、ピンクのTHENは「〜する」。人感センサーやGPS位置などの条件と、アラームやパトライトなどの動作を組み合わせます。'],
  ['cases','活用レシピ','環境センシング、渋谷なう、シェイクシェイク！の事例シート','資料には「環境センシング」「渋谷なう」「シェイクシェイク！」の例があります。スマホを振ると音が鳴る例では、何がIFで、何がTHENでしょうか。']
 ];
+function ogiriFlow(){
+ return `<figure class="photoFig flowFig"><a href="img/ogiri-flow.jpg" target="_blank" rel="noopener" aria-label="ifLinkオオギリの進め方の図を拡大（新しいタブ）"><img src="img/ogiri-flow.jpg" alt="ifLinkオオギリの進め方。①シーン・ペルソナ・テーマのオオギリカードでお題を設定する、②困り事・嬉しい事を発想する、③解決策を付箋やIF-THENカードで発案する" loading="lazy" width="1183" height="706"></a>
+ <figcaption><b>ifLinkオオギリの進め方</b>①オオギリカードでお題を設定 → ②困り事・嬉しい事を発想 → ③付箋やIF-THENカードで解決策を発案</figcaption></figure>`
+}
 function ogiriDetails(){
- return `<div class="kitVideo">${ogiriVideo()}<small>YouTubeで動画を見る</small></div><div class="kitParts">${ogiriParts.map(([id,title,alt,desc],i)=>`<article><a href="img/ogiri-${id}.jpg" target="_blank" rel="noopener" aria-label="${title}の画像を拡大（新しいタブ）"><img src="img/ogiri-${id}.jpg" alt="${alt}"><span>${icon('search',16)} 拡大</span></a><div><small>STEP 0${i+1}</small><h3>${title}</h3><p>${desc}</p></div></article>`).join('')}</div>
+ return `${ogiriFlow()}<div class="kitVideo">${ogiriVideo()}<small>YouTubeで動画を見る</small></div><div class="kitParts">${ogiriParts.map(([id,title,alt,desc],i)=>`<article><a href="img/ogiri-${id}.jpg" target="_blank" rel="noopener" aria-label="${title}の画像を拡大（新しいタブ）"><img src="img/ogiri-${id}.jpg" alt="${alt}"><span>${icon('search',16)} 拡大</span></a><div><small>STEP 0${i+1}</small><h3>${title}</h3><p>${desc}</p></div></article>`).join('')}</div>
  <div class="tint"><b>授業での発想例　飲食店で席を探す人へ</b><p>もし、席のセンサーが空席を検知したら、入口のランプを点灯する。荷物を置いたまま席を離れたときは、どうすればよいでしょうか。</p></div>
+ <figure class="photoFig"><img src="img/ogiri-contents.jpg" alt="IF-THENカード、シーン・利用者・テーマのカード、活用レシピなどifLinkオオギリセットの内容見本" loading="lazy" width="1330" height="700"><figcaption>セット内容の見本</figcaption></figure>
  <p class="caption">画像は「ifLink オオギリセット」の資料見本です。カードの枚数、機器の同梱有無、レシピの利用環境、料金についてはご相談ください。</p>`
 }
 function ogiriPage(){
@@ -103,7 +114,7 @@ function gameStrip(lead){
  <span class="btn xdBtn">${icon('play',18)}体験する${icon('external',17)}</span></a>`
 }
 function optionCards(){
- return `<div class="extras">${addOns.map(([key,name,img,goal,desc])=>`<article><div class="sample"><img src="img/${img}" alt="${key==='visit'?'出前授業のイメージ':name+'の資料見本'}" loading="lazy"></div><div class="extraBody"><small>${goal}</small><h3>${name}</h3><p>${desc}</p>${key==='ogiri'?ogiriVideo()+go('セットの中身を見る','ogiri','small','book'):''}${go('この内容で相談する','apply/option/'+key,'outline small','','arrow')}</div></article>`).join('')}</div>${gameFeature()}`
+ return `<div class="extras">${addOns.map(([key,name,img,goal,desc])=>`<article><div class="sample${key==='visit'?' photo':''}"><img src="img/${img}" alt="${key==='visit'?'講師が教室を回り、班で話し合う生徒に声をかける出前授業のようす':key==='ogiri'?'お題を決め、困り事を発想し、IF-THENカードで解決策を考えるifLinkオオギリの進め方':name+'の資料見本'}" loading="lazy"></div><div class="extraBody"><small>${goal}</small><h3>${name}</h3><p>${desc}</p>${key==='ogiri'?ogiriVideo()+go('セットの中身を見る','ogiri','small','book'):''}${go('この内容で相談する','apply/option/'+key,'outline small','','arrow')}</div></article>`).join('')}</div>${gameFeature()}`
 }
 const contact='https://edutex.academy/contact';
 const RATE=3000, MIN_STUDENTS=35, DISPATCH=55000;
@@ -137,11 +148,11 @@ function home(reg){return `<section class="wrap hero" id="top">
  <p>「もし、雨がふったら」どうする？<br>左右の矢印でカードを入れ替えて、<br>新しい組み合わせを見つけよう。</p>
  ${btn('おまかせで組み合わせる','mix','plain','shuffle')}</div>
  <div class="demoarea"><div id="pair"></div><div id="result" aria-live="polite"></div></div></div></section>
- <section class="block" id="lessons"><div class="wrap"><div class="center"><span class="eyebrow">授業一覧</span><h2>先生が選べる、8つの授業。</h2><p>どの1コマからでも始められます。校種を選ぶと、授業のお題が変わります。</p></div><div id="lineup"></div></div></section>
+ <section class="block" id="lessons"><div class="wrap"><div class="center"><span class="eyebrow">授業一覧</span><h2>先生が選べる、8つの授業。</h2><p>どの1コマからでも始められます。校種を選ぶと、授業のお題が変わります。</p></div><div id="lineup"></div>${classPhotos()}</div></section>
  <section id="options" class="cream"><div class="block wrap">
  <div class="center"><span class="eyebrow">オプションメニュー</span><h2>発想を広げる教材と、出前授業</h2><p>いずれも個別見積もりです。教材の部数や出前授業の実施条件はご相談ください。</p></div>
  ${optionCards()}<div class="moreOptions">
- <div><h3>講師派遣と企業との共創体験</h3><p>どの授業も先生だけで進められます。授業をさらに広げたいときは、外部の力も借りられます。</p>
+ ${cocreateFigure()}<div><h3>講師派遣と企業との共創体験</h3><p>どの授業も先生だけで進められます。授業をさらに広げたいときは、外部の力も借りられます。</p>
  <ul class="optlist"><li><b>講師派遣</b><br>1名・同日2コマまで 55,000円〜（税込参考価格、交通・宿泊費別）</li><li><b>会員企業との共創体験</b>${communityIntro()}児童・生徒が会員企業に質問したり、発表したアイデアに意見をもらったりする機会を企画します。</li><li><b>ifLink NEXTの利用体験</b><br>企業の技術カードを探し、班のアイデアと組み合わせて、試し方を考えます。<br>${nextLink()}</li></ul>
  <p class="caption">交流とNEXTは個別見積です。協力先・日程・利用権限の調整が必要です。会員資格やアカウントの発行は含みません。</p>
  ${go('オプションを相談する','apply/option','outline','','arrow')}</div></div></div></section>
