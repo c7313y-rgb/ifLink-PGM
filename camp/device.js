@@ -25,7 +25,7 @@ function shell(page){
  document.body.classList.add('teacher');
  $('#footer').innerHTML='';
  $('#header').innerHTML=`<div class="rail">${logo().replace('#top','#app')}
- <nav aria-label="教材メニュー">${sections.map(([id,name,ic])=>`<a href="#${id}" ${id===page||page==='guide'&&id==='app'?'aria-current="page"':''}>${icon(ic,23)}${name}${id==='plan'&&plan().length?`<small>${plan().length}</small>`:''}</a>`).join('')}<a class="xdNav" href="${XD_GAME}" target="_blank" rel="noopener noreferrer" title="ifLink Camp SEGA XD エディションを新しいタブで開く">${icon('play',23)}ゲーム体験</a></nav>
+ <nav aria-label="教材メニュー">${sections.map(([id,name,ic])=>`<a href="#${id}" ${id===page||page==='guide'&&id==='app'?'aria-current="page"':''}>${icon(ic,23)}${name}${id==='plan'&&plan().length?`<small>${plan().length}</small>`:''}</a>`).join('')}<a class="xdNav" href="${XD_GAME}" target="_blank" rel="noopener noreferrer" title="ifLink OGIRI SEGA XD EDITIONを新しいタブで開く">${icon('play',23)}ゲーム体験</a></nav>
  <div class="railend">${standalone()?go('サービス紹介','top','plain','school'):btn('アプリを追加','install','plain','download')}<a class="identity" href="#settings">${icon('school')}<span>${esc(reg?.org||'先生の無料登録')}<small>${licensed()?'年間プラン':'基礎プラン'}</small></span></a></div></div>`
 }
 function library(){

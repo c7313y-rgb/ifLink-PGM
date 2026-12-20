@@ -90,16 +90,16 @@ function ogiriPage(){
 }
 const XD_GAME='https://c7313y-rgb.github.io/iflink-camp-sega-xd/';
 function gameFeature(){
- return `<a class="xdGame" href="${XD_GAME}" target="_blank" rel="noopener noreferrer" title="ifLink Camp SEGA XD エディションを新しいタブで開く">
- <span class="xdShot"><img src="img/xd-game.webp" alt="ifLink Camp SEGA XD エディションのメニュー画面" loading="lazy"></span>
- <span class="xdBody"><small>デジタル教材 ・ ブラウザですぐに体験</small><b>ifLink Camp SEGA XD エディション</b>
+ return `<a class="xdGame" href="${XD_GAME}" target="_blank" rel="noopener noreferrer" title="ifLink OGIRI SEGA XD EDITIONを新しいタブで開く">
+ <span class="xdShot"><img src="img/xd-game.webp" alt="ifLink OGIRI SEGA XD EDITIONのメニュー画面" loading="lazy"></span>
+ <span class="xdBody"><small>デジタル教材 ・ ブラウザですぐに体験</small><b>ifLink OGIRI SEGA XD EDITION</b>
  <span>IF／THENカード50枚を使うゲームアプリ。「瞬発力＆ひらめき」「記憶力」「連想力＆ひらめき」の3モードを、実況と効果音つきで遊べます。PC・タブレット・スマホに対応し、1人でも、班やクラスでも使えます。</span>
  <span class="btn xdBtn">${icon('play',18)}アプリで体験する${icon('external',17)}</span></span></a>`
 }
 function gameStrip(lead){
- return `<a class="xdGame xdMini" href="${XD_GAME}" target="_blank" rel="noopener noreferrer" title="ifLink Camp SEGA XD エディションを新しいタブで開く">
+ return `<a class="xdGame xdMini" href="${XD_GAME}" target="_blank" rel="noopener noreferrer" title="ifLink OGIRI SEGA XD EDITIONを新しいタブで開く">
  <span class="xdShot"><img src="img/xd-game.webp" alt="" loading="lazy"></span>
- <span class="xdBody"><small>${lead}</small><b>ifLink Camp SEGA XD エディション</b><span>IF／THENカード50枚で、瞬発力・記憶力・連想力の3つのゲーム。実況と効果音つき。</span></span>
+ <span class="xdBody"><small>${lead}</small><b>ifLink OGIRI SEGA XD EDITION</b><span>IF／THENカード50枚で、瞬発力・記憶力・連想力の3つのゲーム。実況と効果音つき。</span></span>
  <span class="btn xdBtn">${icon('play',18)}体験する${icon('external',17)}</span></a>`
 }
 function optionCards(){
