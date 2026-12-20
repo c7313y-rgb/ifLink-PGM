@@ -25,7 +25,7 @@ function shell(page){
  document.body.classList.add('teacher');
  $('#footer').innerHTML='';
  $('#header').innerHTML=`<div class="rail">${logo().replace('#top','#app')}
- <nav aria-label="教材メニュー">${sections.map(([id,name,ic])=>`<a href="#${id}" ${id===page||page==='guide'&&id==='app'?'aria-current="page"':''}>${icon(ic,23)}${name}${id==='plan'&&plan().length?`<small>${plan().length}</small>`:''}</a>`).join('')}</nav>
+ <nav aria-label="教材メニュー">${sections.map(([id,name,ic])=>`<a href="#${id}" ${id===page||page==='guide'&&id==='app'?'aria-current="page"':''}>${icon(ic,23)}${name}${id==='plan'&&plan().length?`<small>${plan().length}</small>`:''}</a>`).join('')}<a class="xdNav" href="${XD_GAME}" target="_blank" rel="noopener noreferrer" title="ifLink Camp SEGA XD エディションを新しいタブで開く">${icon('play',23)}ゲーム体験</a></nav>
  <div class="railend">${standalone()?go('サービス紹介','top','plain','school'):btn('アプリを追加','install','plain','download')}<a class="identity" href="#settings">${icon('school')}<span>${esc(reg?.org||'先生の無料登録')}<small>${licensed()?'年間プラン':'基礎プラン'}</small></span></a></div></div>`
 }
 function library(){
@@ -40,7 +40,7 @@ function library(){
  return `<article class="unit"><button class="openunit" data-act="open:${i}"><span class="art" style="background:${['#e2f8f6','#fff0f4','#fff7d9','#eaf3ff','#fff1dd','#e4f8f1','#f1edff','#fff1f2'][i]}"><span class="spot" style="background-position:${i%2*100}% ${Math.floor(i/2)*100/3}%"></span><b>${num(i)}</b></span>
  <span class="copyunit"><span class="unitmeta"><strong>${i<2?'基礎・無料':(licensed()?'':icon('lock',13))+'発展'}</strong>${icon('clock',14)}${mins(grade)}分</span><b>${name}</b><span>${TOPICS[i][grade]}</span></span></button>
  <button class="pin" data-act="plan:${i}" aria-label="${name}を授業計画${added?'から外す':'に追加'}" aria-pressed="${added}">${icon('mark',19)}</button></article>`
- }).join('')}</div>`
+ }).join('')}</div>${gameStrip('授業の前後に・ゲームで発想を鍛える')}`
 }
 function dashboard(){
  const page=location.hash.slice(1)||'app',n=plan().length;
@@ -53,7 +53,7 @@ function dashboard(){
  <section class="appExtra"><h3>オプションメニュー</h3><p>教材の部数や出前授業の実施条件はご相談ください。以下の3項目は個別見積もりです。</p>${optionCards()}
  <h3>講師派遣と企業との共創体験</h3>${communityIntro()}<p>会員企業との交流や発表へのフィードバック、講師派遣、ifLink NEXTの利用体験についてご相談いただけます。</p><div class="row">${nextLink()}${go('オプションをまとめて相談する','apply/option','outline small','','arrow')}</div></section>
  <section class="panel"><h3>この端末での利用</h3><b id="connection"></b><p>準備完了後は通信がなくても保存済みの教材を開けます。新しい端末での初回利用や公式窓口には通信が必要です。登録・授業計画・回答は端末やブラウザをまたいで同期されません。</p><div class="row">${btn('追加方法','install','outline small','download')}${btn('データの取り扱い','privacy','plain small')}${go('サービス紹介','top','plain small','external')}</div></section>`;
- else if(page==='cards')content=`<div class="panel center"><h3>もし、こんなことが起きたら？</h3><p>左右の矢印でカードを変えて、発明の組み合わせを試そう。</p><div class="demoarea"><div id="pair"></div><div id="result" aria-live="polite"></div></div><div class="row">${btn('シャッフル','mix','outline','shuffle')}${btn('授業 02 を開く','open:1','','book')}</div></div>`;
+ else if(page==='cards')content=`<div class="panel center"><h3>もし、こんなことが起きたら？</h3><p>左右の矢印でカードを変えて、発明の組み合わせを試そう。</p><div class="demoarea"><div id="pair"></div><div id="result" aria-live="polite"></div></div><div class="row">${btn('シャッフル','mix','outline','shuffle')}${btn('授業 02 を開く','open:1','','book')}</div></div>${gameFeature()}`;
  else if(page==='plan')content=`<div class="row between panel"><h3>${n}コマ・合計${mins(grade)*n}分</h3>${n?btn('計画を印刷','printplan','outline small','print'):''}</div>${n?'<p>矢印で順番を変更できます。「追加済み」を押すと計画から外れます。</p>'+listLessons(true):'<div class="empty">授業一覧のしおりを押して、使いたい授業を追加しましょう。</div>'}${go('授業を選ぶ','app','outline small','plus')}`;
  else content=library();
  return `<div class="workspace"><div class="wrap desk"><div class="row between titlebar"><h1>${heading}</h1>${['app','plan'].includes(page)?gradeTabs(grade):''}</div>${content}</div></div>`

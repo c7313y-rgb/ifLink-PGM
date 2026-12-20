@@ -96,6 +96,12 @@ function gameFeature(){
  <span>IF／THENカード50枚を使うゲームアプリ。「瞬発力＆ひらめき」「記憶力」「連想力＆ひらめき」の3モードを、実況と効果音つきで遊べます。PC・タブレット・スマホに対応し、1人でも、班やクラスでも使えます。</span>
  <span class="btn xdBtn">${icon('play',18)}アプリで体験する${icon('external',17)}</span></span></a>`
 }
+function gameStrip(lead){
+ return `<a class="xdGame xdMini" href="${XD_GAME}" target="_blank" rel="noopener noreferrer" title="ifLink Camp SEGA XD エディションを新しいタブで開く">
+ <span class="xdShot"><img src="img/xd-game.webp" alt="" loading="lazy"></span>
+ <span class="xdBody"><small>${lead}</small><b>ifLink Camp SEGA XD エディション</b><span>IF／THENカード50枚で、瞬発力・記憶力・連想力の3つのゲーム。実況と効果音つき。</span></span>
+ <span class="btn xdBtn">${icon('play',18)}体験する${icon('external',17)}</span></a>`
+}
 function optionCards(){
  return `<div class="extras">${addOns.map(([key,name,img,goal,desc])=>`<article><div class="sample"><img src="img/${img}" alt="${key==='visit'?'出前授業のイメージ':name+'の資料見本'}" loading="lazy"></div><div class="extraBody"><small>${goal}</small><h3>${name}</h3><p>${desc}</p>${key==='ogiri'?ogiriVideo()+go('セットの中身を見る','ogiri','small','book'):''}${go('この内容で相談する','apply/option/'+key,'outline small','','arrow')}</div></article>`).join('')}</div>${gameFeature()}`
 }
