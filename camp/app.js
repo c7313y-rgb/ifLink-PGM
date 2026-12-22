@@ -74,7 +74,7 @@ function openLesson(i){
  jump('guide/'+grade+'/'+i)
 }
 function timing(g,i){
- const main=[[5,8,16,11,5],[5,8,17,10,5],[5,7,18,10,5],[5,10,15,10,5],[5,6,20,9,5],[5,10,15,10,5],[5,8,17,10,5],[5,5,18,12,5]][i].slice();
+ const main=[[5,8,16,11,5],[5,8,17,10,5],[5,7,18,10,5],[5,10,15,10,5],[5,6,20,9,5],[5,10,15,10,5],[5,8,17,10,5],[4,5,15,11,10]][i].slice();
  if(g){main[2]+=3;main[3]+=2}let start=0;
  return main.map((n,j)=>{let t=start;start+=n;return {n,t,until:start,label:['導入','例を読み解く','班・個人の活動','共有と改善','振り返り'][j]}})
 }
@@ -85,7 +85,7 @@ function guideCore(g,i,e){
  <div class="question"><small>最初の問いかけ</small><h3>${v[0]}</h3>${example(v)}</div>
  <h3>授業の流れ <small>全${mins(g)}分</small></h3>
  <div class="timeline">${timing(g,i).map(({t,until,n,label},j)=>`<div><b>${t}〜${until}分<small>${n}分間</small></b><section><strong>${label}</strong><p>${[e.intro,e.model,e.task,e.review,e.end][j]}</p></section></div>`).join('')}</div>
- <div class="goals end"><p><b>校種別の工夫</b>${v[4]}</p><p><b>ヒント</b>「${e.support}」</p><p><b>見取りの観点</b>${e.check}</p></div></div>`
+ <div class="goals end"><p><b>校種別の工夫</b>${v[4]}</p><p><b>ヒント</b>「${e.support}」</p><p><b>見取りの観点</b>${e.check}</p><p><b>実践の工夫</b>${FIELD[i][0]}</p></div></div>`
 }
 function guide(g,i,e){
  const c=CATALOG[i];return `<div class="workspace"><div class="wrap"><div class="crumb">${go('授業を選び直す','app','plain','back')}</div>
@@ -93,7 +93,7 @@ function guide(g,i,e){
  <div class="guidegrid"><article class="panel"><div class="row between"><h2>授業進行ガイド</h2>${btn('ガイド印刷','printguide','outline small','print')}</div>${guideCore(g,i,e)}</article>
  <aside class="panel"><h3>教材の使い方を選ぶ</h3><p>児童・生徒のアカウントは不要です。</p>
  <div class="modes">${btn('タブレット','mode:tablet','mode','tablet','aria-pressed="true"') }${btn('印刷','mode:paper','mode','print','aria-pressed="false"')}</div>
- <div id="delivery"></div>${[1,2,3].includes(i)?btn('オオギリセットの中身を見る','kit','plain full','book'):''}</aside></div></div></div>`
+ <div id="delivery"></div>${[1,2,3].includes(i)?btn('オオギリセットの中身を見る','kit','plain full','book'):''}${toolButtons(i)}</aside></div></div></div>`
 }
 function workHash(g,i){return 'work/'+g+'/'+i+(i>=2?'/'+lic.links[g+'-'+i]:'')}
 function qrSVG(url){
@@ -130,8 +130,8 @@ function sheet(g,i,v,qs,d){
  ${n===1||n===2?`<div class="suggest">${(n===1?IF:THEN).map((t,k)=>`<button type="button" data-act="pick:${id}:${k}">${pict(n===1?k:k+6)}${t}</button>`).join('')}</div>`:''}
  <textarea id="${id}" maxlength="${n===1||n===2?55:120}" rows="${n===1||n===2?2:3}" placeholder="${n===1||n===2?'上のカードを選ぶか、自由に書こう':'ここに書こう'}">${esc(d[id])}</textarea></div>
  ${n===2?`<div class="draw"><b>つないだらどうなる？</b><div id="preview"></div><div class="row smallgap">${btn('条件が起きた','run:1','small','play') }${btn('起きなかった','run:0','small outline')}</div><p id="runresult" role="status"></p></div><p class="hint">${icon('bulb')}${v[3]}</p>`:''}`).join('')}</div>
- <div class="row">${btn('印刷・PDFに保存','answer','', 'print') }${btn('テキスト保存','txt','outline','download')}</div>
- <p class="caption">先生には自動で届きません。保存したファイルを学校の方法で提出しよう。共有の端末では、最後に書いた内容を消してください。</p>
+ <div class="row">${btn('印刷・PDFに保存','answer','', 'print') }${btn('テキスト保存','txt','outline','download')}${btn('つなぐメモにまとめる','tmemo','outline','link')}</div>
+ <p class="caption">「つなぐメモ」は、次の時間に続きをするためのメモです。先生には自動で届きません。保存したファイルを学校の方法で提出しよう。共有の端末では、最後に書いた内容を消してください。</p>
  ${btn('このシートの記入を消す','reset','plain danger','undo')}</article></div></div>`
 }
 function refreshSheet(save=false){
@@ -217,7 +217,7 @@ function shareUrl(){return location.href.split('#')[0]+'#'+workHash(current.g,cu
 function handle(act,el){
  const [a,b,c]=act.split(':'),i=+b;
  if(current?.i>=2&&current.end<today())return route();
- if(deviceAction(a,b))return;
+ if(deviceAction(a,b)||stageAction(a,b,c,el))return;
  switch(a){
  case 'kit':dialog('ifLinkオオギリセットの中身',ogiriDetails()+btn('閉じて戻る','close','outline full'));modal.scrollTop=0;break;
  case 'menu':el.setAttribute('aria-expanded',$('#nav').classList.toggle('open'));break;
@@ -253,8 +253,10 @@ function handle(act,el){
 async function route(){
  let serial=++routeId;
  const [where,a,b,token]=(location.hash.slice(1)||(location.pathname.endsWith('/app.html')||standalone()?'app':'top')).split('/'),g=Number(a),i=Number(b);
- document.body.classList.remove('teacher');modal.close();current=null;$('#printed').innerHTML='';document.title=NAME+'｜小・中・高校のための探究学習';
+ document.body.classList.remove('teacher');modal.close();stageLeave();current=null;$('#printed').innerHTML='';document.title=NAME+'｜小・中・高校のための探究学習';
  if(sections.some(x=>x[0]===where)){redraw()}
+ else if(where==='tool'&&GRADES[g]&&TOOLS[b]&&b!=='timer'){topBar('sheet',reg);toolPage(g,b)}
+ else if(where==='timer'&&GRADES[g]){topBar('sheet',reg);timerPage(g)}
  else if(where==='ogiri'){topBar('other',reg);root.innerHTML=ogiriPage();document.title='ifLinkオオギリセットの中身｜'+NAME}
  else if(where==='apply'){
  topBar('other',reg);root.innerHTML=application(a,b);$('#quote').oninput=quote;$('#quote').onsubmit=e=>e.preventDefault();quote();

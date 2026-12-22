@@ -20,7 +20,7 @@ function installHelp(){
  <b>パソコン</b><p>Chrome・Edge のアドレスバーにあるインストールアイコンを選択。Mac の Safari は「ファイル」→「Dockに追加」。</p></div>
  <p class="caption">アプリ内ブラウザの場合は Safari または Chrome で開いてください。保存先が異なる場合は追加後に再登録・教材の再読み込みが必要です。</p>${btn('閉じる','close','outline full')}`)
 }
-const sections=[['app','授業一覧','grid'],['plan','授業計画','mark'],['cards','カード体験','layers'],['settings','設定','sliders']];
+const sections=[['app','授業一覧','grid'],['plan','授業計画','mark'],['stage','発表会','mic'],['cards','カード体験','layers'],['settings','設定','sliders']];
 function shell(page){
  document.body.classList.add('teacher');
  $('#footer').innerHTML='';
@@ -55,8 +55,9 @@ function dashboard(){
  <section class="panel"><h3>この端末での利用</h3><b id="connection"></b><p>準備完了後は通信がなくても保存済みの教材を開けます。新しい端末での初回利用や公式窓口には通信が必要です。登録・授業計画・回答は端末やブラウザをまたいで同期されません。</p><div class="row">${btn('追加方法','install','outline small','download')}${btn('データの取り扱い','privacy','plain small')}${go('サービス紹介','top','plain small','external')}</div></section>`;
  else if(page==='cards')content=`<div class="panel center"><h3>もし、こんなことが起きたら？</h3><p>左右の矢印でカードを変えて、発明の組み合わせを試そう。</p><div class="demoarea"><div id="pair"></div><div id="result" aria-live="polite"></div></div><div class="row">${btn('シャッフル','mix','outline','shuffle')}${btn('授業 02 を開く','open:1','','book')}</div></div>${gameFeature()}`;
  else if(page==='plan')content=`<div class="row between panel"><h3>${n}コマ・合計${mins(grade)*n}分</h3>${n?btn('計画を印刷','printplan','outline small','print'):''}</div>${n?'<p>矢印で順番を変更できます。「追加済み」を押すと計画から外れます。</p>'+listLessons(true):'<div class="empty">授業一覧のしおりを押して、使いたい授業を追加しましょう。</div>'}${go('授業を選ぶ','app','outline small','plus')}`;
+ else if(page==='stage')content=stagePage();
  else content=library();
- return `<div class="workspace"><div class="wrap desk"><div class="row between titlebar"><h1>${heading}</h1>${['app','plan'].includes(page)?gradeTabs(grade):''}</div>${content}</div></div>`
+ return `<div class="workspace"><div class="wrap desk"><div class="row between titlebar"><h1>${heading}</h1>${['app','plan','stage'].includes(page)?gradeTabs(grade):''}</div>${content}</div></div>`
 }
 function redraw(){root.innerHTML=dashboard();if($('#pair'))drawDemo();statusUpdate()}
 function deviceAction(a,b){
@@ -64,7 +65,7 @@ function deviceAction(a,b){
  case 'install':installHelp();break;
  case 'prompt':if(installEvent){installEvent.prompt();installEvent=null;modal.close()}else installHelp();break;
  case 'layout':write('rows',b==='1');redraw();break;
- case 'help':dialog('授業の始め方',`<ol><li>校種を選ぶと、授業時間とお題が変わります。</li><li>基礎の授業を開いて先生の無料登録をします。</li><li>進行ガイドを確認し、QRコードか印刷でワークシートを配ります。</li></ol><p>しおりを押すと、校種ごとの授業計画に追加できます。</p>${btn('授業 01 を開く','start','full','play')}`);break;
+ case 'help':dialog('授業の始め方',`<ol><li>校種を選ぶと、授業時間とお題が変わります。</li><li>基礎の授業を開いて先生の無料登録をします。</li><li>進行ガイドを確認し、QRコードか印刷でワークシートを配ります。</li><li>発表するときは「発表会」から、タイマーやよかった点カード、振り返りシートを使えます。</li></ol><p>しおりを押すと、校種ごとの授業計画に追加できます。</p>${btn('授業 01 を開く','start','full','play')}`);break;
  case 'start':modal.close();openLesson(0);break;
  case 'native':navigator.share({title:CATALOG[current.i][0],url:shareUrl()}).catch(e=>{if(e.name!=='AbortError')copyText(shareUrl())});break;
  default:return false
