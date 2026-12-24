@@ -57,15 +57,17 @@ function dashboard(){
  else if(page==='plan')content=`<div class="row between panel"><h3>${n}コマ・合計${mins(grade)*n}分</h3>${n?btn('計画を印刷','printplan','outline small','print'):''}</div>${n?'<p>矢印で順番を変更できます。「追加済み」を押すと計画から外れます。</p>'+listLessons(true):'<div class="empty">授業一覧のしおりを押して、使いたい授業を追加しましょう。</div>'}${go('授業を選ぶ','app','outline small','plus')}`;
  else if(page==='stage')content=stagePage();
  else content=library();
- return `<div class="workspace"><div class="wrap desk"><div class="row between titlebar"><h1>${heading}</h1>${['app','plan','stage'].includes(page)?gradeTabs(grade):''}</div>${content}</div></div>`
+ return `<div class="workspace"><div class="wrap desk"><div class="row between titlebar"><h1>${heading}</h1>${['app','plan','stage'].includes(page)?gradeTabs(grade):''}</div>
+ ${page==='stage'?Zen.banner(true):Zen.ask(page,({app:'授業の始め方',plan:'計画の作り方',settings:'教材の読み込み',cards:'カードの使い方'})[page],'bar')}
+ ${content}</div></div>`
 }
-function redraw(){root.innerHTML=dashboard();if($('#pair'))drawDemo();statusUpdate()}
+function redraw(){Zen.leave();root.innerHTML=dashboard();if($('#pair'))drawDemo();statusUpdate()}
 function deviceAction(a,b){
  switch(a){
  case 'install':installHelp();break;
  case 'prompt':if(installEvent){installEvent.prompt();installEvent=null;modal.close()}else installHelp();break;
  case 'layout':write('rows',b==='1');redraw();break;
- case 'help':dialog('授業の始め方',`<ol><li>校種を選ぶと、授業時間とお題が変わります。</li><li>基礎の授業を開いて先生の無料登録をします。</li><li>進行ガイドを確認し、QRコードか印刷でワークシートを配ります。</li><li>発表するときは「発表会」から、タイマーやよかった点カード、振り返りシートを使えます。</li></ol><p>しおりを押すと、校種ごとの授業計画に追加できます。</p>${btn('授業 01 を開く','start','full','play')}`);break;
+ case 'help':dialog('授業の始め方',`${Zen.ask('app','授業の始め方')}<ol><li>校種を選ぶと、授業時間とお題が変わります。</li><li>基礎の授業を開いて先生の無料登録をします。</li><li>進行ガイドを確認し、QRコードか印刷でワークシートを配ります。</li><li>発表するときは「発表会」から、タイマーやよかった点カード、振り返りシートを使えます。</li></ol><p>しおりを押すと、校種ごとの授業計画に追加できます。</p>${btn('授業 01 を開く','start','full','play')}`);break;
  case 'start':modal.close();openLesson(0);break;
  case 'native':navigator.share({title:CATALOG[current.i][0],url:shareUrl()}).catch(e=>{if(e.name!=='AbortError')copyText(shareUrl())});break;
  default:return false

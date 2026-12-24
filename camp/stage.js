@@ -49,8 +49,9 @@ const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 const openTool=(id,kind='small',txt='開く')=>`<a class="btn ${kind}" href="#${toolHash(id)}" target="_blank" rel="noopener">${icon(id==='timer'?'play':'external')}${txt}</a>`;
 
 // 先生の画面
+const stageTimes=g=>g?[5,10,18,7,10]:[5,8,18,6,8];
 function stagePage(){
- const t=grade?[5,10,18,7,10]:[5,8,18,6,8];let s=0;
+ const t=stageTimes(grade);let s=0;
  const times=t.map(n=>{const a=s;s+=n;return `${a}〜${s}分<small>${n}分間</small>`});
  const tools=id=>openTool(id)+btn('配る','tshare:'+id,'outline small','grid')+btn('印刷','tprint:'+id,'outline small','print');
  const step=(time,title,text,why,acts)=>`<div><b>${time}</b><section><h3>${title}</h3><p>${text}</p>${why?`<p class="why">${why}</p>`:''}<div class="row smallgap">${acts}</div></section></div>`;
@@ -69,7 +70,7 @@ function stagePage(){
 }
 function toolShare(id){
  const [name,ic]=TOOLS[id];
- dialog(name,`<p>${GRADES[grade]}用です。QRコードかリンクをクラスに配ります。</p><div class="toolQR">${qrSVG(toolUrl(id)).replace('この授業のワークシート',name)}</div>
+ dialog(name,`<p>${GRADES[grade]}用です。QRコードかリンクをクラスに配ります。</p>${Zen.ask(id,'使い方を聞く')}<div class="toolQR">${qrSVG(toolUrl(id)).replace('この授業のワークシート',name)}</div>
  ${openTool(id,'full')}${btn('配布リンクをコピー','tcopy:'+id,'outline full','copy')}${btn('印刷して配る','tprint:'+id,'outline full','print')}
  <p class="caption">書いた内容は、使った端末のブラウザだけに残ります。先生には自動で届きません。</p>`)
 }
@@ -100,7 +101,7 @@ function toolPage(g,id){
  else body=f.join('');
  root.innerHTML=`<div class="workspace pupil"><div class="wrap narrow">${reg?`<div class="crumb">${go('発表会にもどる','stage','plain','back')}</div>`:''}
  <div class="row between"><span class="eyebrow">${GRADES[g]} ／ 発表と振り返り</span><span id="toolSaved" class="pupilTag"></span></div><h1>${name}</h1><p>${lead}${id==='good'?'':'名前や連絡先は書きません。'}</p>
- <article class="panel" id="toolForm">${body}
+ ${Zen.ask(id,'進め方を聞く','bar')}<article class="panel" id="toolForm">${body}
  <div class="row endbtn">${btn('印刷・PDFに保存','tprint:'+id+':1','','print')}${btn('テキスト保存','ttext','outline','download')}</div>
  <p class="caption">先生には自動で届きません。${id==='memo'?'端末の中のメモは消えることがあります。次の時間まで間が空くときは、必ず印刷かテキスト保存で残そう。':id==='good'?'カードは印刷するか、画面を見せて本人に渡そう。':'保存したファイルを学校の方法で提出しよう。'}共有の端末では、最後に書いた内容を消してください。</p>
  ${btn('このシートの記入を消す','treset','plain danger','undo')}</article></div></div>`;
@@ -154,7 +155,7 @@ const LIMITS=[30,45,60,120,180];
 function timerPage(g){
  const saved=read('limit'+g);
  clock={g,limit:LIMITS.includes(saved)?saved:[30,45,60][g],base:0,from:0,run:false,team:1,log:[],sound:true,state:'',tick:0,lock:null,audio:null};
- root.innerHTML=`<div class="workspace"><div class="wrap narrow">${reg?`<div class="crumb">${go('発表会にもどる','stage','plain','back')}</div>`:''}<h1>発表タイマー</h1>
+ root.innerHTML=`<div class="workspace"><div class="wrap narrow">${reg?`<div class="crumb">${go('発表会にもどる','stage','plain','back')}</div>`:''}<h1>発表タイマー</h1>${Zen.ask('timer','タイマーの使い方','bar')}
  <div class="points" role="group" aria-label="制限時間">${LIMITS.map(s=>`<button type="button" data-act="tlimit:${s}">${span(s)}</button>`).join('')}</div>
  <section class="panel timerBox" id="timerBox"><b id="tTeam"></b><div class="dial"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="90"/><circle id="tRing" cx="100" cy="100" r="90" pathLength="100"/></svg><div><strong id="tNum"></strong><span id="tMsg" role="status"></span></div></div>
  <div class="row smallgap"><button type="button" class="btn" id="tGo" data-act="tgo"></button>${btn('はじめから','tzero','outline','undo')}${btn('次の班へ','tnext','outline','arrow')}</div>
@@ -186,7 +187,7 @@ function timerLog(){
 }
 function timerSet(run){
  if(run===clock.run)return;
- if(run){clock.from=Date.now();clock.run=true;clock.tick=setInterval(timerDraw,150);
+ if(run){Zen.stop();clock.from=Date.now();clock.run=true;clock.tick=setInterval(timerDraw,150);
  try{clock.audio??=new (window.AudioContext||window.webkitAudioContext)();clock.audio.resume()}catch{}
  const c=clock;navigator.wakeLock?.request('screen').then(l=>{if(c.run&&clock===c)c.lock=l;else l.release()}).catch(()=>{})}
  else{clock.base=timerUsed();clock.run=false;clearInterval(clock.tick);clock.lock?.release().catch(()=>{});clock.lock=null}

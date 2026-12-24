@@ -97,7 +97,7 @@ function ogiriDetails(){
 }
 function ogiriPage(){
  const app=location.pathname.endsWith('/app.html');
- return `<div class="workspace"><div class="wrap narrow kitPage"><div class="crumb">${go('オプションに戻る',app?'settings':'options','plain','back')}</div><span class="eyebrow">オプション教材</span><h1>ifLinkオオギリセットの中身</h1><p>どんな人の、どんな困りごとを解決する？　カードを組み合わせて、班で発明を考えます。</p>${ogiriDetails()}<div class="row endbtn">${go('セットについて相談する','apply/option/ogiri','','','arrow')}${go('IFとTHENを試す','cards','outline','layers')}</div></div></div>`
+ return `<div class="workspace"><div class="wrap narrow kitPage"><div class="crumb">${go('オプションに戻る',app?'settings':'options','plain','back')}</div><span class="eyebrow">オプション教材</span><h1>ifLinkオオギリセットの中身</h1><p>どんな人の、どんな困りごとを解決する？　カードを組み合わせて、班で発明を考えます。</p>${Zen.ask('ogiri','お題の決め方')}${ogiriDetails()}<div class="row endbtn">${go('セットについて相談する','apply/option/ogiri','','','arrow')}${go('IFとTHENを試す','cards','outline','layers')}</div></div></div>`
 }
 const XD_GAME='https://c7313y-rgb.github.io/iflink-camp-sega-xd/';
 function gameFeature(){
@@ -124,7 +124,7 @@ function annualFee(n){
  return {students:n,billed,fee:billed*RATE}
 }
 function pricing(){return `<section id="prices" class="block"><div class="wrap">
- <div class="center"><span class="eyebrow">料金プラン</span><h2>まずは、無料の2コマから。</h2><p>全8コマを利用する場合は、参加する児童・生徒の人数で年間料金が決まります。</p></div>
+ <div class="center"><span class="eyebrow">料金プラン</span><h2>まずは、無料の2コマから。</h2><p>全8コマを利用する場合は、参加する児童・生徒の人数で年間料金が決まります。</p>${Zen.ask('prices','無料と年間の違い')}</div>
  <div class="pricegrid tuition"><article class="price p0"><h3>基礎プラン</h3><b class="money">0<small>円</small></b><div>先生の端末で無料登録</div><ul>
  <li>${icon('check',18)}基礎の2コマ</li><li>${icon('check',18)}進行ガイドとワークシート</li><li>${icon('check',18)}児童・生徒の登録は不要</li></ul>
  ${btn('無料で始める','register','outline','book')}</article>
@@ -141,23 +141,24 @@ function home(reg){return `<section class="wrap hero" id="top">
  <h1><span>「もしも」</span>から、<br><mark>未来をつくろう。</mark></h1>
  <p>身近な「困った」を、発明のタネに。<br>IFとTHENのカードをつないで、みんなで<br class="wide">暮らしを変えるアイデアを考えよう。</p>
  <div class="row heroacts">${reg?go('授業を選ぶ','app','','book','arrow'):btn('無料で授業を始める'+icon('arrow'),'register','','book')}${go('カードを体験する','try','outline','play')}</div>
- <div class="minifacts"><span>${icon('clock',18)}小学校45分／中高50分</span><span>${icon('book',18)}全8コマ・進行ガイド付き</span></div></div>
+ <div class="minifacts"><span>${icon('clock',18)}小学校45分／中高50分</span><span>${icon('book',18)}全8コマ・進行ガイド付き</span></div>
+ ${Zen.ask('hello','ゼンの声を聞く','intro')}</div>
  <img class="heroimg" fetchpriority="high" src="img/hero.webp" alt="雨を感じるIFと、傘を知らせるTHENをつなぐ3人の子どもたち" width="1536" height="1024">
  </section>
  <section class="try gridbg" id="try"><div class="wrap demo"><div class="trytext"><span class="eyebrow">カード体験</span><h2><em>IF</em> と <i>THEN</i> を<br>つないでみよう！</h2>
  <p>「もし、雨がふったら」どうする？<br>左右の矢印でカードを入れ替えて、<br>新しい組み合わせを見つけよう。</p>
- ${btn('おまかせで組み合わせる','mix','plain','shuffle')}</div>
+ ${btn('おまかせで組み合わせる','mix','plain','shuffle')}${Zen.ask('cards','遊び方を聞く')}</div>
  <div class="demoarea"><div id="pair"></div><div id="result" aria-live="polite"></div></div></div></section>
- <section class="block" id="lessons"><div class="wrap"><div class="center"><span class="eyebrow">授業一覧</span><h2>先生が選べる、8つの授業。</h2><p>どの1コマからでも始められます。校種を選ぶと、授業のお題が変わります。</p></div><div id="lineup"></div>${classPhotos()}</div></section>
+ <section class="block" id="lessons"><div class="wrap"><div class="center"><span class="eyebrow">授業一覧</span><h2>先生が選べる、8つの授業。</h2><p>どの1コマからでも始められます。校種を選ぶと、授業のお題が変わります。</p>${Zen.ask('list','授業の選び方')}</div><div id="lineup"></div>${classPhotos()}</div></section>
  <section id="options" class="cream"><div class="block wrap">
- <div class="center"><span class="eyebrow">オプションメニュー</span><h2>発想を広げる教材と、出前授業</h2><p>いずれも個別見積もりです。教材の部数や出前授業の実施条件はご相談ください。</p></div>
+ <div class="center"><span class="eyebrow">オプションメニュー</span><h2>発想を広げる教材と、出前授業</h2><p>いずれも個別見積もりです。教材の部数や出前授業の実施条件はご相談ください。</p>${Zen.ask('options','選び方を聞く')}</div>
  ${optionCards()}<div class="moreOptions">
  ${cocreateFigure()}<div><h3>講師派遣と企業との共創体験</h3><p>どの授業も先生だけで進められます。授業をさらに広げたいときは、外部の力も借りられます。</p>
  <ul class="optlist"><li><b>講師派遣</b><br>1名・同日2コマまで 55,000円〜（税込参考価格、交通・宿泊費別）</li><li><b>会員企業との共創体験</b>${communityIntro()}児童・生徒が会員企業に質問したり、発表したアイデアに意見をもらったりする機会を企画します。</li><li><b>ifLink NEXTの利用体験</b><br>企業の技術カードを探し、班のアイデアと組み合わせて、試し方を考えます。<br>${nextLink()}</li></ul>
  <p class="caption">交流とNEXTは個別見積です。協力先・日程・利用権限の調整が必要です。会員資格やアカウントの発行は含みません。</p>
  ${go('オプションを相談する','apply/option','outline','','arrow')}</div></div></div></section>
  ${pricing()}
- <section id="faq" class="block gridbg"><div class="wrap narrow"><div class="center"><span class="eyebrow">よくある質問</span><h2>授業を始める前に</h2></div>
+ <section id="faq" class="block gridbg"><div class="wrap narrow"><div class="center"><span class="eyebrow">よくある質問</span><h2>授業を始める前に</h2>${Zen.ask('faq','端末がないときは？')}</div>
  ${[
  ['1コマだけでも授業ができますか？','各授業に独立したお題・例・振り返りがあります。入門には02「IFとTHENをつなごう」がおすすめです。低学年には先生が設問を読み上げ、絵や口頭で答える方法も使えます。'],
  ['端末やセンサーがなくても使えますか？','先生が進行ガイドとワークシートをA4で印刷すれば、紙と筆記用具で実施できます。実機を接続せず、カードや役割演技で動きを再現します。'],

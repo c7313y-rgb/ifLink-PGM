@@ -5,7 +5,7 @@ function read(k,def=null){try{const s=temp.has(k)?temp.get(k):localStorage.getIt
 function write(k,data){let s=JSON.stringify(data);temp.set(k,s);try{localStorage.setItem(prefix+k,s);localOK=true;return true}catch{localOK=false;return false}}
 function remove(k){temp.delete(k);try{localStorage.removeItem(prefix+k)}catch{}}
 function toast(t){clearTimeout(noticeTimer);$('#toast').textContent=t;$('#toast').classList.add('open');noticeTimer=setTimeout(()=>$('#toast').classList.remove('open'),3800)}
-function dialog(title,content){modal.innerHTML=`<div class="row between"><h2 id="modalTitle">${title}</h2>${btn('','close','circle','close','aria-label="閉じる"')}</div>${content}`;if(!modal.open)modal.showModal()}
+function dialog(title,content){Zen.stop();modal.innerHTML=`<div class="row between"><h2 id="modalTitle">${title}</h2>${btn('','close','circle','close','aria-label="閉じる"')}</div>${content}`;if(!modal.open)modal.showModal()}
 function jump(hash){if(location.hash==='#'+hash)route();else location.hash=hash}
 const today=()=>new Date(Date.now()+32400000).toISOString().slice(0,10);
 function un64(str){return Uint8Array.from(atob(str.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0))}
@@ -24,7 +24,7 @@ function licensed(){return lic&&lic.start<=today()&&lic.end>=today()}
 function popReg(goto='app'){
  pending=goto;
  dialog(reg?'先生の登録情報':'先生の無料登録',`<p>基礎2コマの進行ガイドとワークシートを、この端末ですぐに使えます。</p>
- <form id="regform"><label>学校名または授業用の呼び名<input name="org" autocomplete="organization" maxlength="70" required placeholder="例　ひかり小学校" value="${esc(reg?.org)}"></label>
+ ${Zen.ask('register','登録のしかた')}<form id="regform"><label>学校名または授業用の呼び名<input name="org" autocomplete="organization" maxlength="70" required placeholder="例　ひかり小学校" value="${esc(reg?.org)}"></label>
  <label>よく使う校種<select name="grade">${GRADES.map((x,j)=>`<option value="${j}" ${j===grade?'selected':''}>${x}（${mins(j)}分）</option>`).join('')}</select></label>
  <p class="caption">登録情報はこのブラウザ内だけに保存します。氏名やメールアドレスは不要です。データを消したときは再登録できます。</p>
  <button class="btn full">${reg?'登録情報を更新する':'無料登録して教材を開く'}${icon('arrow')}</button></form>
@@ -35,7 +35,7 @@ function popReg(goto='app'){
 }
 function popImport(){
  dialog('教材ファイルを読み込む',`<p>本申込後、学校に届いたJSONファイルを選んでください。教材はこのブラウザ内で開きます。</p>
- <label class="upload">学校用教材ファイル<input id="pack" type="file" accept=".json,application/json"></label><div id="checkpack" role="status"></div><div class="endbtn">${go('本申込の手続きへ','apply','plain','','arrow')}</div>`)
+ ${Zen.ask('settings','ファイルを選ぶ前に')}<label class="upload">学校用教材ファイル<input id="pack" type="file" accept=".json,application/json"></label><div id="checkpack" role="status"></div><div class="endbtn">${go('本申込の手続きへ','apply','plain','','arrow')}</div>`)
  $('#pack').onchange=async e=>{const file=e.target.files[0],out=$('#checkpack');if(!file)return;
  try{if(file.size>410000)throw Error('ファイルが大きすぎます。');const {camp}=JSON.parse(await file.text()),verified=await verify(camp,'camp1');
  out.innerHTML=`<p><b>${esc(verified.school)}　${esc(verified.scope)}</b>${verified.students?' ／ '+verified.students+'名':''}<br>${verified.start} 〜 ${verified.end}</p><button class="btn full" id="usepack">この教材を使う</button>`;
@@ -82,14 +82,15 @@ function example(v){return `<div class="example"><div><b>IF</b>${esc(v[1])}</div
 function guideCore(g,i,e){
  const v=e.v[g],c=CATALOG[i];
  return `<div class="guidecore"><div class="goals"><p><b>ねらい</b>${e.goal}</p><p><b>準備</b>${e.prep}</p><p><b>成果物</b>${c[3]}</p></div>
- <div class="question"><small>最初の問いかけ</small><h3>${v[0]}</h3>${example(v)}</div>
+ <div class="question"><small>最初の問いかけ</small><h3>${v[0]}</h3>${Zen.ask('t'+(i+1)+g,'お題を聞く','tiny')}${example(v)}</div>
  <h3>授業の流れ <small>全${mins(g)}分</small></h3>
- <div class="timeline">${timing(g,i).map(({t,until,n,label},j)=>`<div><b>${t}〜${until}分<small>${n}分間</small></b><section><strong>${label}</strong><p>${[e.intro,e.model,e.task,e.review,e.end][j]}</p></section></div>`).join('')}</div>
+ <div class="timeline">${timing(g,i).map(({t,until,n,label},j)=>`<div><b>${t}〜${until}分<small>${n}分間</small></b><section><strong>${label}</strong><p>${[e.intro,e.model,e.task,e.review,e.end][j]}</p>${Zen.ask('l'+(i+1)+j,'教室への声かけ','tiny')}</section></div>`).join('')}</div>
  <div class="goals end"><p><b>校種別の工夫</b>${v[4]}</p><p><b>ヒント</b>「${e.support}」</p><p><b>見取りの観点</b>${e.check}</p><p><b>実践の工夫</b>${FIELD[i][0]}</p></div></div>`
 }
 function guide(g,i,e){
  const c=CATALOG[i];return `<div class="workspace"><div class="wrap"><div class="crumb">${go('授業を選び直す','app','plain','back')}</div>
  <span class="eyebrow">${GRADES[g]} ／ ${mins(g)}分　${i<2?'基礎':'発展'} ${num(i)}</span><h1>${c[0]}</h1>
+ ${Zen.banner(false)}
  <div class="guidegrid"><article class="panel"><div class="row between"><h2>授業進行ガイド</h2>${btn('ガイド印刷','printguide','outline small','print')}</div>${guideCore(g,i,e)}</article>
  <aside class="panel"><h3>教材の使い方を選ぶ</h3><p>児童・生徒のアカウントは不要です。</p>
  <div class="modes">${btn('タブレット','mode:tablet','mode','tablet','aria-pressed="true"') }${btn('印刷','mode:paper','mode','print','aria-pressed="false"')}</div>
@@ -102,12 +103,13 @@ function qrSVG(url){
  return `<svg role="img" aria-label="この授業のワークシートのQRコード" viewBox="0 0 ${n+8} ${n+8}" shape-rendering="crispEdges" class="qr"><path d="${path}"/></svg>`
 }
 function delivery(mode='tablet'){
+ Zen.stop();
  const {g,i}=current;const link=workHash(g,i),url=location.href.split('#')[0]+'#'+link;
  $$('.mode').forEach((b,j)=>b.setAttribute('aria-pressed',String((mode==='tablet')===(j===0))));
  $('#delivery').innerHTML=mode==='tablet'?`<p>QRコードかリンクをクラスに配ります。読み取りにくい場合はコードを拡大できます。</p>
- <button id="qrlink" data-act="qr" aria-label="QRコードを拡大">${qrSVG(url)}</button>${btn('配布リンクをコピー','share','outline full','copy')}
+ ${Zen.ask('tablet','配り方を聞く','tiny')}<button id="qrlink"  data-act="qr" aria-label="QRコードを拡大">${qrSVG(url)}</button>${btn('配布リンクをコピー','share','outline full','copy')}
  ${navigator.share?btn('配布リンクを共有','native','outline full','upload'):''}<a href="#${link}" class="btn full" target="_blank" rel="noopener">ワークシートを開く ${icon('external')}</a>
- <p class="caption">リンクに回答や学校名は含まれません。${i>=2?'契約範囲外への転送はお控えください。':''}提出は印刷・PDF保存またはテキスト保存で行います。</p>`:`<p>A4縦・等倍で印刷できます。児童・生徒の人数分をご用意ください。</p>
+ <p class="caption">リンクに回答や学校名は含まれません。${i>=2?'契約範囲外への転送はお控えください。':''}提出は印刷・PDF保存またはテキスト保存で行います。</p>`:`<p>A4縦・等倍で印刷できます。児童・生徒の人数分をご用意ください。</p>${Zen.ask('paper','何枚印刷する？','tiny')}
  ${btn('配布シートを印刷','blank','full','print') }${btn('切り取りカードを印刷','cards','outline full','layers') }${btn('ガイドとシートを印刷','both','outline full','print')}
  <p class="caption">印刷画面でヘッダーとフッターをオフにしてください。PDF保存にも対応しています。</p>`
 }
@@ -123,14 +125,16 @@ function extraSheet(i,v,d){
 }
 function sheet(g,i,v,qs,d){
  return `<div class="workspace pupil"><div class="wrap narrow"><div class="row between"><span class="eyebrow">${GRADES[g]}・${mins(g)}分 ／ ワーク ${num(i)}</span><span id="saved"></span></div>
- <h1>${CATALOG[i][0]}</h1><p>名前や連絡先は書かずに、自分のアイデアを書こう。</p>
- <article class="panel"><div class="question"><small>今日のお題</small><h3>${v[0]}</h3><p>たとえば、こんな組み合わせ。</p>${example(v)}</div>
+ <h1>${CATALOG[i][0]}</h1><p>名前や連絡先は書かずに、自分のアイデアを書こう。</p>${Zen.ask('work','ワークの進め方','bar')}
+ <article class="panel"><div class="question"><small>今日のお題</small><h3>${v[0]}</h3>${Zen.ask('t'+(i+1)+g,'お題を聞く','tiny')}<p>たとえば、こんな組み合わせ。</p>${example(v)}</div>
  ${extraSheet(i,v,d)}
+ ${Zen.ask('l'+(i+1)+2,'今日のミッション')}
  <div class="track"><progress max="5" id="done" aria-label="記入済み"></progress><b id="count"></b></div><div id="fields">${fields(v,qs).map(([id,q],n)=>`<div class="field f${id}"><label for="${id}"><b>${n+1}</b>${q}</label>
+ ${Zen.ask(['l'+(i+1)+1,'if','then','l'+(i+1)+3,'change'][n],'ヒントを聞く','tiny')}
  ${n===1||n===2?`<div class="suggest">${(n===1?IF:THEN).map((t,k)=>`<button type="button" data-act="pick:${id}:${k}">${pict(n===1?k:k+6)}${t}</button>`).join('')}</div>`:''}
  <textarea id="${id}" maxlength="${n===1||n===2?55:120}" rows="${n===1||n===2?2:3}" placeholder="${n===1||n===2?'上のカードを選ぶか、自由に書こう':'ここに書こう'}">${esc(d[id])}</textarea></div>
- ${n===2?`<div class="draw"><b>つないだらどうなる？</b><div id="preview"></div><div class="row smallgap">${btn('条件が起きた','run:1','small','play') }${btn('起きなかった','run:0','small outline')}</div><p id="runresult" role="status"></p></div><p class="hint">${icon('bulb')}${v[3]}</p>`:''}`).join('')}</div>
- <div class="row">${btn('印刷・PDFに保存','answer','', 'print') }${btn('テキスト保存','txt','outline','download')}${btn('つなぐメモにまとめる','tmemo','outline','link')}</div>
+ ${n===2?`<div class="draw"><b>つないだらどうなる？</b><div id="preview"></div>${Zen.ask('test','試し方を聞く','tiny')}<div class="row smallgap">${btn('条件が起きた','run:1','small','play') }${btn('起きなかった','run:0','small outline')}</div><p id="runresult" role="status"></p><div id="zenPraise" hidden>${Zen.ask('idea','ゼンからひとこと','tiny')}</div></div><p class="hint">${icon('bulb')}${v[3]}</p>`:''}`).join('')}</div>
+ ${Zen.ask('save','先生に出すには？')}<div class="row">${btn('印刷・PDFに保存','answer','', 'print') }${btn('テキスト保存','txt','outline','download')}${btn('つなぐメモにまとめる','tmemo','outline','link')}</div>
  <p class="caption">「つなぐメモ」は、次の時間に続きをするためのメモです。先生には自動で届きません。保存したファイルを学校の方法で提出しよう。共有の端末では、最後に書いた内容を消してください。</p>
  ${btn('このシートの記入を消す','reset','plain danger','undo')}</article></div></div>`
 }
@@ -141,7 +145,7 @@ function refreshSheet(save=false){
  const count=$$('#fields textarea').filter(el=>el.value.trim()).length;$('#done').value=count;$('#count').textContent=count+' / 5 記入済み';
  $('#saved').textContent=!localOK?'保存制限あり・ファイルに保存しよう':save?'この端末に保存しました':d.q1||d.if||d.then?'前回の続き':'この端末に自動保存';
  $('#preview').innerHTML=example([0,d.if||'どんなとき？',d.then||'何をする？']);
- $('#runresult').textContent='';
+ $('#runresult').textContent='';$('#zenPraise').hidden=true;
  if(i===3)$('#threshold').textContent=(d.limit===''||d.value===''||!$('#limit').checkValidity()||!$('#value').checkValidity())?'整数を入れてね。境目は1〜999、今の数は0〜1000です。':+d.value>=+d.limit?'合図が出る（条件に合う）':'合図は出ない（条件に合わない）'
 }
 function paper(title,sub,body,cls=''){
@@ -170,7 +174,7 @@ function estimate(n,plan,dispatch=false){
 }
 function application(mode,selected){
  return `<div class="workspace"><div class="wrap narrow">${navHome()}<span class="eyebrow">先生・学校ご担当者向け</span><h1>見積もりと本申込</h1><p>授業の規模に合わせて費用を計算し、Edutex Campの公式窓口へ送る文面を作成します。</p>
- <article class="panel"><form id="quote"><div class="twocol"><label>校種<select name="g">${GRADES.map((x,j)=>`<option ${j===grade?'selected':''}>${x}</option>`).join('')}</select></label>
+ ${Zen.ask('apply','送信までの流れ','bar')}<article class="panel"><form id="quote"><div class="twocol"><label>校種<select name="g">${GRADES.map((x,j)=>`<option ${j===grade?'selected':''}>${x}</option>`).join('')}</select></label>
  <label>利用予定の児童・生徒数（名）<input name="count" type="number" inputmode="numeric" value="${MIN_STUDENTS}" required min="1" step="1"></label></div>
  <label>プラン<select name="plan"><option value="annual">年間プラン　1人年額3,000円（税込）</option><option value="option" ${mode==='option'?'selected':''}>オプションのみ相談</option></select></label>
  <p id="feeRule" class="caption">年間教材費は1申込あたり最低35名分の105,000円（税込）です。35名未満の場合も実際の利用人数を入力してください。</p>
@@ -219,7 +223,7 @@ function handle(act,el){
  if(current?.i>=2&&current.end<today())return route();
  if(deviceAction(a,b)||stageAction(a,b,c,el))return;
  switch(a){
- case 'kit':dialog('ifLinkオオギリセットの中身',ogiriDetails()+btn('閉じて戻る','close','outline full'));modal.scrollTop=0;break;
+ case 'kit':dialog('ifLinkオオギリセットの中身',Zen.ask('ogiri','お題の決め方')+ogiriDetails()+btn('閉じて戻る','close','outline full'));modal.scrollTop=0;break;
  case 'menu':el.setAttribute('aria-expanded',$('#nav').classList.toggle('open'));break;
  case 'close':modal.close();break;
  case 'register':popReg();break;
@@ -244,14 +248,14 @@ function handle(act,el){
  case 'printplan':case 'blank':case 'answer':case 'printguide':case 'both':case 'cards':doPrint(a);break;
  case 'pick':$('#'+b).value=(b==='if'?IF:THEN)[Number(c)];refreshSheet(true);break;
  case 'draw':current.d.lots=lots.map((v,j)=>{const x=v[Math.floor(Math.random()*v.length)];$('[data-lot="'+j+'"]').textContent=x;return x});refreshSheet(true);break;
- case 'run':{const d=current.d;$('#runresult').textContent=!d.if.trim()||!d.then.trim()?'IFとTHENを一つずつ書いてね。':i?'「'+d.if+'」 → 「'+d.then+'」が動くよ。':'今回はこの動作は起こらないよ。';break}
+ case 'run':{const d=current.d;$('#zenPraise').hidden=!(i&&d.if.trim()&&d.then.trim());$('#runresult').textContent=!d.if.trim()||!d.then.trim()?'IFとTHENを一つずつ書いてね。':i?'「'+d.if+'」 → 「'+d.then+'」が動くよ。':'今回はこの動作は起こらないよ。';break}
  case 'reset':dialog('書いた内容を消しますか？','<p>この授業の答えを消すと元に戻せません。</p>'+btn('消す','delete','dark')+btn('やめる','close','plain'));break;
  case 'delete':remove(current.key);modal.close();route();break;
  case 'txt':downloadText();break;
  }
 }
 async function route(){
- let serial=++routeId;
+ Zen.leave();let serial=++routeId;
  const [where,a,b,token]=(location.hash.slice(1)||(location.pathname.endsWith('/app.html')||standalone()?'app':'top')).split('/'),g=Number(a),i=Number(b);
  document.body.classList.remove('teacher');modal.close();stageLeave();current=null;$('#printed').innerHTML='';document.title=NAME+'｜小・中・高校のための探究学習';
  if(sections.some(x=>x[0]===where)){redraw()}
@@ -280,6 +284,7 @@ async function route(){
  }
  window.scrollTo(0,0);
 }
+modal.addEventListener('close',()=>{if(!modal.open)Zen.stop()});
 document.addEventListener('click',ev=>{if(ev.target.closest('.skip')){ev.preventDefault();root.focus();return}const el=ev.target.closest('[data-act]');if(el)handle(el.dataset.act,el);if(ev.target.closest('a[href^="#"]')){$('#nav')?.classList.remove('open');modal.close()}});
 document.addEventListener('input',ev=>{if(current&&ev.target.matches('#fields textarea,#limit,#value'))refreshSheet(true)});
 window.addEventListener('hashchange',route);
