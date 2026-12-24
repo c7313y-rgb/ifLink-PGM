@@ -1,6 +1,6 @@
-const prefix='iflink-pgm-camp-',version='20261224-z1',cacheName=prefix+version;
+const prefix='iflink-pgm-camp-',version='20261224-z2',cacheName=prefix+version;
 importScripts('zen-lines.js?v='+version);
-const files=['index.html','app.html','manifest.webmanifest','img/camp.svg','img/icon180.png','img/icon192.png','img/icon512.png','img/mask.png','img/hero.webp','img/visit.jpg','img/cocreate.jpg','img/ogiri-flow.jpg','img/class-group.jpg','img/class-device.jpg','img/manual.jpg','img/ogiri.jpg','img/ogiri-contents.jpg','img/ogiri-scene.jpg','img/ogiri-tech.jpg','img/ogiri-cases.jpg','img/lessons.webp','img/xd-game.webp','img/zen.webp',...Object.keys(ZEN_LINES).map(id=>'voice/'+id+'.mp3'),...['style.css','device.css','lessons.js','qr.js','ui.js','device.js','stage.js','zen-lines.js','zen.css','zen.js','app.js'].map(f=>f+'?v='+version)];
+const files=['index.html','app.html','manifest.webmanifest','img/camp.svg','img/icon180.png','img/icon192.png','img/icon512.png','img/mask.png','img/hero.webp','img/visit.jpg','img/cocreate.jpg','img/ogiri-flow.jpg','img/class-group.jpg','img/class-device.jpg','img/manual.jpg','img/ogiri.jpg','img/ogiri-contents.jpg','img/ogiri-scene.jpg','img/ogiri-tech.jpg','img/ogiri-cases.jpg','img/lessons.webp','img/xd-game.webp','img/zen.webp',...Object.keys(ZEN_LINES).map(id=>'voice/'+id+'.mp3?v='+version),...['style.css','device.css','lessons.js','qr.js','ui.js','device.js','stage.js','zen-lines.js','zen.css','zen.js','app.js'].map(f=>f+'?v='+version)];
 const base=self.registration.scope;
 const assets=new Map(files.map(f=>[new URL(f,base).pathname,new URL(f,base).href]));
 assets.set(new URL(base).pathname,new URL('index.html',base).href);
@@ -33,7 +33,7 @@ self.addEventListener('fetch',e=>{
  const cache=await caches.open(cacheName);
  if(r.mode==='navigate'||key!==u.href)try{const res=await fetch(r);if(res.ok)return res}catch{}
  const entry=await cache.match(key);
- if(entry&&key.endsWith('.mp3')&&r.headers.has('Range'))return rangeResponse(entry,r.headers.get('Range'));
+ if(entry&&u.pathname.endsWith('.mp3')&&r.headers.has('Range'))return rangeResponse(entry,r.headers.get('Range'));
  return entry||fetch(r)
  })())
 })

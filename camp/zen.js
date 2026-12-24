@@ -2,6 +2,7 @@
 // All cues are pre-recorded. Only fixed clip names ever reach the audio player.
 const Zen = (() => {
  const room = $('#zenClass');
+ const revision = new URL(document.currentScript.src).search;
  const face = '<img alt="" src="img/zen.webp" width="80" height="80">';
  const name = 'ifLink講師のゼン';
  const speaker = '<svg viewBox="0 0 22 20" width="20" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M2 8v4m4-8v12m5-14v16m5-12v8m4-6v4"/></svg>';
@@ -63,7 +64,7 @@ const Zen = (() => {
   };
   audio.onerror=failed;
   audio.onplay=()=>{if(player===audio&&generation===epoch)updateVoice()};
-  audio.src='voice/'+id+'.mp3';
+  audio.src='voice/'+id+'.mp3'+revision;
   audio.playbackRate=rate;
   report('');
   audio.play().catch(failed)
