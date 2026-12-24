@@ -58,7 +58,7 @@ function dashboard(){
  else if(page==='stage')content=stagePage();
  else content=library();
  return `<div class="workspace"><div class="wrap desk"><div class="row between titlebar"><h1>${heading}</h1>${['app','plan','stage'].includes(page)?gradeTabs(grade):''}</div>
- ${page==='stage'?Zen.banner(true):Zen.ask(page,({app:'授業の始め方',plan:'計画の作り方',settings:'教材の読み込み',cards:'カードの使い方'})[page],'bar')}
+ ${page==='stage'?Zen.banner(true):Zen.ask(page,({app:'授業の始め方を聞く',plan:'計画の作り方',settings:'教材の読み込み',cards:'カードの使い方'})[page],'bar')}
  ${content}</div></div>`
 }
 function redraw(){Zen.leave();root.innerHTML=dashboard();if($('#pair'))drawDemo();statusUpdate()}
